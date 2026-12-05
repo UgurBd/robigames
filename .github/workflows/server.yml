@@ -38,6 +38,7 @@ jobs:
             B=https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/$v
             if curl -sfL -o /tmp/voice/tr.onnx $B.onnx && curl -sfL -o /tmp/voice/tr.onnx.json $B.onnx.json; then echo "ses modeli: $v"; break; fi
           done
+          python3 server/tts/gen.py /tmp/voice/tr.onnx server/public/vr/tunel/ses server/tts/uzay.json || true
           if ! python3 server/tts/gen.py /tmp/voice/tr.onnx server/public/vr/harf/ses; then
             echo "Piper olmadı, espeak ile yedek sesler"
             python3 -c "

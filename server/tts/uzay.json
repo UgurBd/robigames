@@ -1,0 +1,112 @@
+{
+"phrases": {
+"f_gunes": "Bu Güneş! Bir yıldızdır, bize ışık ve sıcaklık verir.",
+"m_gunes": "Görev: Güneşi bul ve yanına uç!",
+"f_merkur": "Merkür, Güneşe en yakın gezegen. Küçüktür ve çok sıcaktır.",
+"m_merkur": "Görev: Merkür gezegenini bul!",
+"f_venus": "Venüs, en sıcak gezegen. Kalın sarı bulutlarla kaplıdır.",
+"m_venus": "Görev: Venüs gezegenini bul!",
+"f_dunya": "Burası Dünya, bizim evimiz! Mavi denizleri ve yeşil karaları var.",
+"m_dunya": "Görev: Dünyamızı bul!",
+"f_ay": "Ay, Dünyanın uydusudur. Geceleri gökyüzünde parlar.",
+"m_ay": "Görev: Ayı bul ve yanına uç!",
+"f_mars": "Mars, kızıl gezegen. Toprağı kırmızı renktedir.",
+"m_mars": "Görev: Mars gezegenini bul!",
+"f_jupiter": "Jüpiter, en büyük gezegen! Kırmızı lekesi dev bir fırtınadır.",
+"m_jupiter": "Görev: Jüpiter gezegenini bul!",
+"f_saturn": "Satürn, güzel halkalarıyla ünlüdür. Halkaları buz ve taşlardan oluşur.",
+"m_saturn": "Görev: Satürn gezegenini bul!",
+"f_uranus": "Uranüs, yan yatarak dönen buz devi bir gezegendir.",
+"m_uranus": "Görev: Uranüs gezegenini bul!",
+"f_neptun": "Neptün, Güneşe en uzak gezegen. Çok soğuk ve rüzgarlıdır.",
+"m_neptun": "Görev: Neptün gezegenini bul!",
+"gaz": "Sağ tetik gaz, sol tetik fren! Ne kadar çok basarsan o kadar hızlı gidersin.",
+"sekil0": "Düz tünel.",
+"sekil1": "Kıvrımlı tünel!",
+"sekil2": "Spiral tünel!",
+"sekil3": "Çember tünel!",
+"uzaya": "Tünel bitti! Uzaya çıktın! Etrafına bak, gezegenleri gör!",
+"kontrol": "Sol tetikle gösterdiğin yöne uç. Sağ tetikle lazer at!",
+"solucan": "Şimdi parlayan solucan deliğini bul! İçinden geçince yeni bir tünele gidersin.",
+"gorevtamam": "Görev tamam! Harikasın astronot!",
+"giris": "Solucan deliğine giriyorsun! Sıkı tutun!",
+"meteor": "Dikkat, meteorlar geliyor! Lazerle patlat ya da kaç!",
+"pulsar": "Bu bir pulsar! Deniz feneri gibi dönen, sönmüş bir yıldız.",
+"carpti": "Ay! Meteor çarptı!",
+"patladi": "Bum! Meteoru patlattın!",
+"hizli": "Işık hızına yaklaşıyorsun!",
+"yakinda": "Solucan deliği çok yakında, ileride parlıyor!"
+},
+"planets": [
+[
+"gunes",
+"Güneş",
+"Güneş",
+"Bu Güneş! Bir yıldızdır, bize ışık ve sıcaklık verir.",
+"Güneşi bul ve yanına uç!"
+],
+[
+"merkur",
+"Merkür",
+"Merkür",
+"Merkür, Güneşe en yakın gezegen. Küçüktür ve çok sıcaktır.",
+"Merkür gezegenini bul!"
+],
+[
+"venus",
+"Venüs",
+"Venüs",
+"Venüs, en sıcak gezegen. Kalın sarı bulutlarla kaplıdır.",
+"Venüs gezegenini bul!"
+],
+[
+"dunya",
+"Dünya",
+"Dünya",
+"Burası Dünya, bizim evimiz! Mavi denizleri ve yeşil karaları var.",
+"Dünyamızı bul!"
+],
+[
+"ay",
+"Ay",
+"Ay",
+"Ay, Dünyanın uydusudur. Geceleri gökyüzünde parlar.",
+"Ayı bul ve yanına uç!"
+],
+[
+"mars",
+"Mars",
+"Mars",
+"Mars, kızıl gezegen. Toprağı kırmızı renktedir.",
+"Mars gezegenini bul!"
+],
+[
+"jupiter",
+"Jüpiter",
+"Jüpiter",
+"Jüpiter, en büyük gezegen! Kırmızı lekesi dev bir fırtınadır.",
+"Jüpiter gezegenini bul!"
+],
+[
+"saturn",
+"Satürn",
+"Satürn",
+"Satürn, güzel halkalarıyla ünlüdür. Halkaları buz ve taşlardan oluşur.",
+"Satürn gezegenini bul!"
+],
+[
+"uranus",
+"Uranüs",
+"Uranüs",
+"Uranüs, yan yatarak dönen buz devi bir gezegendir.",
+"Uranüs gezegenini bul!"
+],
+[
+"neptun",
+"Neptün",
+"Neptün",
+"Neptün, Güneşe en uzak gezegen. Çok soğuk ve rüzgarlıdır.",
+"Neptün gezegenini bul!"
+]
+]
+}

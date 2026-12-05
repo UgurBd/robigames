@@ -1,9 +1,9 @@
 """harf.json'daki cümleleri Piper (Türkçe) ile seslendirir, sesi biraz incelterek
-çizgi film tonuna getirir ve mp3 olarak yazar. Kullanım: python3 gen.py model.onnx hedef_klasör"""
+çizgi film tonuna getirir ve mp3 olarak yazar. Kullanım: python3 gen.py model.onnx hedef_klasör [cümleler.json]"""
 import json, os, subprocess, sys, wave
 model, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
-P = json.load(open(os.path.join(os.path.dirname(__file__), 'harf.json')))['phrases']
+P = json.load(open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(__file__), 'harf.json')))['phrases']
 from piper import PiperVoice
 voice = PiperVoice.load(model)
 try:

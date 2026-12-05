@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Jelibon Tünel Uçuşu VR</title>
+<title>Tünel Uçuşu VR: Uzay Eğitimi</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0324;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #webgl-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -18,13 +18,15 @@ small{color:#7a6f8f}
 </style><link rel="manifest" href="/vr/manifest.webmanifest"><meta name="theme-color" content="#140a3c"><link rel="icon" href="/vr/icon-192.png"><script>if("serviceWorker" in navigator&&location.pathname.startsWith("/vr/"))navigator.serviceWorker.register("/vr/sw.js",{scope:"/vr/"}).catch(()=>{});</script></head><body>
 <canvas id="webgl-canvas"></canvas>
 <div id="intro"><div class="card">
-<h1>Jelibon Tünel Uçuşu VR 🥽</h1>
+<h1>Tünel Uçuşu VR: Uzay Eğitimi 🥽🪐</h1>
 <p>Gözlüğü tak, kocaman neon tünelin ortasında dur. Jelibonun önünde uçuyor!</p>
 <ul>
-<li>🎯 Kumandayı jelibonun gitmesini istediğin yere <b>doğrult</b></li>
-<li>⭐ Yıldızları topla, 🌈 gökkuşağı halkalarından geç</li>
-<li>🫣 Dikenli ekşi jelibonlardan kaç, 🚀 araç kapsüllerini yakala</li>
-<li>☝️ Tetik: seç / turbo · <b>B</b> düğmesi: durdur</li>
+<li>🎮 <b>Sağ tetik = GAZ</b>, <b>sol tetik = FREN</b> — ne kadar basarsan o kadar hızlı. Hız sınırı yok!</li>
+<li>🌀 <b>A</b> ya da sağ yan tetik: düz → kıvrımlı → spiral → çember tünel</li>
+<li>🎯 Kumandayı doğrult, jelibon oraya kayar · ⭐ yıldız, 🌈 halka topla</li>
+<li>🚀 Tünel bitince <b>uzaya</b> çıkarsın: gezegenleri gez, isimlerini ve bilgilerini öğren</li>
+<li>🔫 Uzayda <b>sağ tetik = neon lazer</b> (basılı tut = seri ateş) · <b>sol tetik</b> = gösterdiğin yöne uç</li>
+<li>☄️ Meteorları patlat, 💫 pulsarları bul, parlayan <b>solucan deliğinden</b> geçip yeni tünele dal</li>
 </ul>
 <div id="vrMsg"></div>
 <a href="/vr/" style="display:block;margin:6px 0;color:#6a4fb3;font-weight:700;text-decoration:none">← Tüm VR oyunları</a>
@@ -533,33 +535,183 @@ function spawnExplosion(x, y, z, count = 26) {
     }
 }
 
+const UZAY={
+"phrases": {
+"f_gunes": "Bu Güneş! Bir yıldızdır, bize ışık ve sıcaklık verir.",
+"m_gunes": "Görev: Güneşi bul ve yanına uç!",
+"f_merkur": "Merkür, Güneşe en yakın gezegen. Küçüktür ve çok sıcaktır.",
+"m_merkur": "Görev: Merkür gezegenini bul!",
+"f_venus": "Venüs, en sıcak gezegen. Kalın sarı bulutlarla kaplıdır.",
+"m_venus": "Görev: Venüs gezegenini bul!",
+"f_dunya": "Burası Dünya, bizim evimiz! Mavi denizleri ve yeşil karaları var.",
+"m_dunya": "Görev: Dünyamızı bul!",
+"f_ay": "Ay, Dünyanın uydusudur. Geceleri gökyüzünde parlar.",
+"m_ay": "Görev: Ayı bul ve yanına uç!",
+"f_mars": "Mars, kızıl gezegen. Toprağı kırmızı renktedir.",
+"m_mars": "Görev: Mars gezegenini bul!",
+"f_jupiter": "Jüpiter, en büyük gezegen! Kırmızı lekesi dev bir fırtınadır.",
+"m_jupiter": "Görev: Jüpiter gezegenini bul!",
+"f_saturn": "Satürn, güzel halkalarıyla ünlüdür. Halkaları buz ve taşlardan oluşur.",
+"m_saturn": "Görev: Satürn gezegenini bul!",
+"f_uranus": "Uranüs, yan yatarak dönen buz devi bir gezegendir.",
+"m_uranus": "Görev: Uranüs gezegenini bul!",
+"f_neptun": "Neptün, Güneşe en uzak gezegen. Çok soğuk ve rüzgarlıdır.",
+"m_neptun": "Görev: Neptün gezegenini bul!",
+"gaz": "Sağ tetik gaz, sol tetik fren! Ne kadar çok basarsan o kadar hızlı gidersin.",
+"sekil0": "Düz tünel.",
+"sekil1": "Kıvrımlı tünel!",
+"sekil2": "Spiral tünel!",
+"sekil3": "Çember tünel!",
+"uzaya": "Tünel bitti! Uzaya çıktın! Etrafına bak, gezegenleri gör!",
+"kontrol": "Sol tetikle gösterdiğin yöne uç. Sağ tetikle lazer at!",
+"solucan": "Şimdi parlayan solucan deliğini bul! İçinden geçince yeni bir tünele gidersin.",
+"gorevtamam": "Görev tamam! Harikasın astronot!",
+"giris": "Solucan deliğine giriyorsun! Sıkı tutun!",
+"meteor": "Dikkat, meteorlar geliyor! Lazerle patlat ya da kaç!",
+"pulsar": "Bu bir pulsar! Deniz feneri gibi dönen, sönmüş bir yıldız.",
+"carpti": "Ay! Meteor çarptı!",
+"patladi": "Bum! Meteoru patlattın!",
+"hizli": "Işık hızına yaklaşıyorsun!",
+"yakinda": "Solucan deliği çok yakında, ileride parlıyor!"
+},
+"planets": [
+[
+"gunes",
+"Güneş",
+"Güneş",
+"Bu Güneş! Bir yıldızdır, bize ışık ve sıcaklık verir.",
+"Güneşi bul ve yanına uç!"
+],
+[
+"merkur",
+"Merkür",
+"Merkür",
+"Merkür, Güneşe en yakın gezegen. Küçüktür ve çok sıcaktır.",
+"Merkür gezegenini bul!"
+],
+[
+"venus",
+"Venüs",
+"Venüs",
+"Venüs, en sıcak gezegen. Kalın sarı bulutlarla kaplıdır.",
+"Venüs gezegenini bul!"
+],
+[
+"dunya",
+"Dünya",
+"Dünya",
+"Burası Dünya, bizim evimiz! Mavi denizleri ve yeşil karaları var.",
+"Dünyamızı bul!"
+],
+[
+"ay",
+"Ay",
+"Ay",
+"Ay, Dünyanın uydusudur. Geceleri gökyüzünde parlar.",
+"Ayı bul ve yanına uç!"
+],
+[
+"mars",
+"Mars",
+"Mars",
+"Mars, kızıl gezegen. Toprağı kırmızı renktedir.",
+"Mars gezegenini bul!"
+],
+[
+"jupiter",
+"Jüpiter",
+"Jüpiter",
+"Jüpiter, en büyük gezegen! Kırmızı lekesi dev bir fırtınadır.",
+"Jüpiter gezegenini bul!"
+],
+[
+"saturn",
+"Satürn",
+"Satürn",
+"Satürn, güzel halkalarıyla ünlüdür. Halkaları buz ve taşlardan oluşur.",
+"Satürn gezegenini bul!"
+],
+[
+"uranus",
+"Uranüs",
+"Uranüs",
+"Uranüs, yan yatarak dönen buz devi bir gezegendir.",
+"Uranüs gezegenini bul!"
+],
+[
+"neptun",
+"Neptün",
+"Neptün",
+"Neptün, Güneşe en uzak gezegen. Çok soğuk ve rüzgarlıdır.",
+"Neptün gezegenini bul!"
+]
+]
+};
 // =====================================================================
-// JELİBON TÜNEL UÇUŞU — VR (Meta Quest / WebXR)
-// Oyuncu tünelin ortasında sabit durur (mide bulandırmaz); dünya ileriye akar.
-// Kumandayı jelibonun gitmesini istediğin yere doğrult → jelibon oraya kayar.
-// Tetik = seç / turbo · B/Y = durdur · Kol çubuğu sağ-sol da çevirir.
+// JELİBON TÜNEL UÇUŞU VR → UZAY EĞİTİM PROGRAMI (Meta Quest / WebXR)
+// TÜNEL: Sağ tetik = gaz (ne kadar basarsan o kadar hızlı) · Sol tetik = fren
+//        A / sağ yan tetik = tünel şekli (düz → kıvrımlı → spiral → çember)
+//        Kumandayı doğrult = jelibon oraya kayar · B = durdur
+// UZAY:  Sol çubuk = süzül · Sol tetik = gösterdiğin yöne uç (oransal)
+//        Sağ tetik = neon lazer (basılı tut = seri, tek tek bas = tek atış)
+//        Sağ çubuk = sağa/sola dön, yukarı/aşağı · Solucan deliğinden geç = yeni tünel
 // =====================================================================
-const TR = TRACK_RADIUS, PZ = 7.6, HZ = 0; // oyuncu z, kahraman z
+const TR = TRACK_RADIUS, PZ = 7.6, HZ = 0;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const S = { ringBonus: 0, mode: 'menu', jelly: 'strawberry', veh: 'rocket', angle: -Math.PI / 2, target: -Math.PI / 2, aVel: 0, speed: 0, boost: 0, slow: 0, stars: 0, best: +(localStorage.getItem('vr_best') || 0), tier: 1, shield: true, playT: 0, turboT: 0, turboCd: 0, hitT: 0, restShown: false, total: +(localStorage.getItem('vr_total') || 0) };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
+const S = { world: 'tunnel', ringBonus: 0, mode: 'menu', jelly: 'strawberry', veh: 'rocket', angle: -Math.PI / 2, target: -Math.PI / 2, aVel: 0, speed: 8, stars: 0, best: +(localStorage.getItem('vr_best') || 0), tier: 1, shield: true, playT: 0, hitT: 0, restShown: false, total: +(localStorage.getItem('vr_total') || 0), thr: 0, brk: 0, shape: 0, Wt: [1, 0, 0, 0], ph: 0, dist: 0, nextSpace: 2600, visits: 0, kick: 0, flash: 0, trans: null, hue: 0 };
 const TIER_AT = [0, 10, 25, 45, 70, 100, 135, 175, 220, 270];
-const VEH_OF = { rocket: VEHICLE_TYPES.rocket, hoverboard: VEHICLE_TYPES.hoverboard, car: VEHICLE_TYPES.car, none: VEHICLE_TYPES.none };
+const SHAPES = ['Düz', 'Kıvrımlı', 'Spiral', 'Çember'];
 
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local');
 const rig = new THREE.Group(); rig.position.set(0, 0, PZ); rig.add(camera); scene.add(rig);
 camera.position.set(0, 0, 0);
 heroRoot.scale.setScalar(0.85);
+const tunnelWorld = new THREE.Group(); scene.add(tunnelWorld); // tünele ait her şey
+[tunnelMesh, ...tunnelRings, heroRoot, heroLight].forEach(o => { scene.remove(o); tunnelWorld.add(o); });
 
-// ---- hız çizgileri ----
-const streakN = 70, streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), streakN);
-const stData = []; const _m = new THREE.Matrix4();
-for (let i = 0; i < streakN; i++) { const a = Math.random() * 6.283, r = 6.2 + Math.random() * 1.6; stData.push({ a, r, z: -Math.random() * 160 + 10 }); }
-streaks.frustumCulled = false; scene.add(streaks);
+// ---- tünel bükülmesi (kıvrımlı / spiral / çember) — oyuncu hep ortada kalır, tünel önünde kıvrılır ----
+const _b = V3();
+function bend(z, out = _b) {
+    const d = Math.max(0, HZ - z), w0 = Math.min(1, d / 55), w = w0 * w0, W = S.Wt, ph = S.ph;
+    let x = 0, y = 0;
+    if (W[1] > 0.001) { x += W[1] * 13 * Math.sin(d * 0.022 + ph) * w; y += W[1] * 7 * Math.sin(d * 0.017 + ph * 0.8 + 1) * w; }
+    if (W[2] > 0.001) { const a = d * 0.028 + ph * 1.3; x += W[2] * 15 * w * Math.cos(a); y += W[2] * 15 * w * Math.sin(a); }
+    if (W[3] > 0.001) { const a2 = ph * 0.15, q = 0.0032 * d * d * w; x += W[3] * q * Math.cos(a2); y += W[3] * q * Math.sin(a2); }
+    return out.set(x, y, 0);
+}
+// tünel: bükülen, hızla bulanıklaşan, renk değiştiren özel gölgelendirici
+const tunU = { map: { value: tunnelTexture }, uOff: { value: new THREE.Vector2() }, uRep: { value: new THREE.Vector2(2, 7) }, uBlur: { value: 0 }, uW: { value: new THREE.Vector3() }, uPh: { value: 0 }, uHZ: { value: HZ }, uFlash: { value: 1 }, uAlpha: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uFog: { value: 0.011 }, uFogC: { value: new THREE.Color(0x0b0324) } };
+tunnelMesh.geometry.dispose();
+{ const g = new THREE.CylinderGeometry(TUNNEL_RADIUS, TUNNEL_RADIUS, TUNNEL_LENGTH, 48, 140, true); g.rotateX(Math.PI / 2); tunnelMesh.geometry = g; }
+tunnelMesh.material = new THREE.ShaderMaterial({
+    uniforms: tunU, side: THREE.BackSide, transparent: true, depthWrite: true,
+    vertexShader: `uniform vec3 uW; uniform float uPh, uHZ; varying vec2 vUv; varying float vDepth;
+    void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0);
+      float d = max(0.0, uHZ - wp.z), w0 = min(1.0, d / 55.0), w = w0 * w0; vec2 o = vec2(0.0);
+      o += uW.x * vec2(13.0 * sin(d * 0.022 + uPh), 7.0 * sin(d * 0.017 + uPh * 0.8 + 1.0)) * w;
+      float a = d * 0.028 + uPh * 1.3; o += uW.y * 15.0 * w * vec2(cos(a), sin(a));
+      float a2 = uPh * 0.15, q = 0.0032 * d * d * w; o += uW.z * q * vec2(cos(a2), sin(a2));
+      wp.xy += o; vec4 mv = viewMatrix * wp; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; uniform vec2 uOff, uRep; uniform float uBlur, uFlash, uAlpha, uFog; uniform vec3 uTint, uFogC; varying vec2 vUv; varying float vDepth;
+    void main(){ vec2 uv = vUv * uRep + uOff; vec3 c = vec3(0.0);
+      for (int i = 0; i < 9; i++) { float t = float(i) / 8.0 - 0.5; vec2 u2 = uv + vec2(t * uBlur * 0.06, t * uBlur * 2.2); c += texture2D(map, u2).rgb; }
+      c /= 9.0; c *= uTint * (1.0 + uBlur * 1.6) * uFlash; c += uBlur * uBlur * vec3(0.25, 0.18, 0.4);
+      float f = 1.0 - exp(-uFog * uFog * vDepth * vDepth * (1.0 - uBlur * 0.55)); c = mix(c, uFogC, clamp(f, 0.0, 1.0));
+      gl_FragColor = vec4(c, uAlpha); }`
+});
+const TINTS = [[1, 1, 1], [0.7, 1.2, 1.3], [1.3, 0.8, 1.2], [1.2, 1.15, 0.6], [0.8, 0.9, 1.5]];
 
-// ---- hedef işareti ve lazerler ----
+// ---- hız çizgileri (çok hızlanınca uzay ışık hızı çizgileri) ----
+const streakN = 150, streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), streakN);
+const stData = []; const _m = new THREE.Matrix4(), _s = V3(), _p = V3(), _qI = new THREE.Quaternion();
+for (let i = 0; i < streakN; i++) { const a = Math.random() * 6.283, r = 3.2 + Math.random() * 4.6; stData.push({ a, r, z: -Math.random() * 170 + 10 }); streaks.setColorAt(i, new THREE.Color().setHSL(Math.random(), 0.8, 0.75)); }
+streaks.frustumCulled = false; tunnelWorld.add(streaks);
+
+// ---- hedef işareti, kumandalar ----
 const marker = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.07, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
-scene.add(marker);
+tunnelWorld.add(marker);
 function makeWand() {
     const g = new THREE.Group();
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.16, 10), new THREE.MeshPhongMaterial({ color: 0xff70a6, shininess: 90 })); stick.rotation.x = Math.PI / 2; stick.position.z = 0.02; g.add(stick);
@@ -567,77 +719,81 @@ function makeWand() {
     const lg = new THREE.BufferGeometry().setFromPoints([V3(0, 0, 0), V3(0, 0, -1)]);
     const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0.85 })); line.scale.z = 8; g.add(line);
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); g.add(dot);
-    g.userData = { line, dot }; return g;
+    g.userData = { line, dot, tip }; return g;
 }
+const ACT = { c: null };
 const ctrls = [0, 1].map(i => {
     const c = renderer.xr.getController(i); rig.add(c);
-    const w = makeWand(); c.add(w); c.userData.wand = w; c.visible = false;
-    c.addEventListener('connected', e => { c.userData.src = e.data; c.visible = e.data.targetRayMode !== 'gaze'; if (e.data.handedness === 'right' || !ACT.c) ACT.c = c; });
+    const w = makeWand(); c.add(w); c.userData.wand = w; c.visible = false; c.userData.pv = [];
+    c.addEventListener('connected', e => { c.userData.src = e.data; c.userData.hand = e.data.handedness; c.visible = e.data.targetRayMode !== 'gaze'; if (e.data.handedness === 'right' || !ACT.c) ACT.c = c; });
     c.addEventListener('disconnected', () => { c.userData.src = null; c.visible = false; if (ACT.c === c) ACT.c = ctrls.find(x => x !== c && x.userData.src) || null; });
-    c.addEventListener('selectstart', () => { ACT.c = c; AU.init(); onSelect(rayOf(c)); });
+    c.addEventListener('selectstart', () => { AU.init(); if (MENU.m.visible) { ACT.c = c; onSelect(rayOf(c)); } });
     return c;
 });
-const ACT = { c: null };
+const byHand = h => ctrls.find(c => c.userData.hand === h && c.userData.src);
 const _ro = V3(), _rd = V3(), _q = new THREE.Quaternion(), ray = new THREE.Raycaster();
 function rayOf(c) { c.updateMatrixWorld(); _ro.setFromMatrixPosition(c.matrixWorld); _rd.set(0, 0, -1).applyQuaternion(c.getWorldQuaternion(_q)).normalize(); return { o: _ro.clone(), d: _rd.clone() }; }
 function camRay() { camera.updateMatrixWorld(); return { o: V3().setFromMatrixPosition(camera.matrixWorld), d: V3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(_q)).normalize() }; }
-const MOUSE = { x: 0, y: 0, on: false };
+const MOUSE = { x: 0, y: 0, on: false, down: false };
 function pointerRay() {
     if (renderer.xr.isPresenting) { const c = ACT.c && ACT.c.userData.src ? ACT.c : null; return c ? rayOf(c) : camRay(); }
     ray.setFromCamera({ x: MOUSE.x, y: MOUSE.y }, camera); return { o: ray.ray.origin.clone(), d: ray.ray.direction.clone() };
 }
 
-// ---- SES (sentezleyici) ----
+// ---- SES ----
 const AU = {
-    ctx: null, master: null, mt: 0, step: 0,
-    init() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(this.ctx.destination); } catch (e) {} },
+    ctx: null, master: null, mt: 0, step: 0, eng: null,
+    init() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(this.ctx.destination); this.engine(); } catch (e) {} },
     tone(f, d = 0.15, type = 'sine', v = 0.2, f2 = null, at = 0) { const c = this.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + d + 0.05); },
-    noise(d = 0.4, v = 0.25, f0 = 400, f1 = 3000) { const c = this.ctx; if (!c) return; const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = c.createBufferSource(); s.buffer = b; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.setValueAtTime(f0, c.currentTime); fl.frequency.exponentialRampToValueAtTime(f1, c.currentTime + d); const g = c.createGain(); g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(this.master); s.start(); },
+    noise(d = 0.4, v = 0.25, f0 = 400, f1 = 3000) { const c = this.ctx; if (!c) return; const b = c.createBuffer(1, c.sampleRate * d | 0, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = c.createBufferSource(); s.buffer = b; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.setValueAtTime(f0, c.currentTime); fl.frequency.exponentialRampToValueAtTime(f1, c.currentTime + d); const g = c.createGain(); g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(this.master); s.start(); },
+    engine() { const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'sine'; f.type = 'lowpass'; f.frequency.value = 300; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(this.master); o.start(); o2.start(); this.eng = { o, o2, f, g }; },
+    engSet(sp, on) { if (!this.eng) return; const t = this.ctx.currentTime, k = Math.min(1, sp / 300); this.eng.o.frequency.setTargetAtTime(50 + k * 160, t, 0.2); this.eng.o2.frequency.setTargetAtTime(90 + k * 500, t, 0.2); this.eng.f.frequency.setTargetAtTime(250 + k * 2600, t, 0.2); this.eng.g.gain.setTargetAtTime(on ? 0.03 + k * 0.07 : 0, t, 0.25); },
     star() { const n = [880, 1047, 1175, 1319, 1568][S.stars % 5]; this.tone(n, 0.12, 'triangle', 0.2); this.tone(n * 1.5, 0.18, 'sine', 0.12, null, 0.05); },
     ring() { this.noise(0.6, 0.35, 300, 4000); this.tone(400, 0.5, 'sawtooth', 0.08, 1600); },
     pod() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.18, null, i * 0.07)); },
     hit() { this.tone(160, 0.35, 'square', 0.18, 60); this.noise(0.25, 0.2, 200, 120); },
     pop() { this.tone(300, 0.2, 'sine', 0.25, 900); },
     click() { this.tone(1200, 0.05, 'square', 0.08); },
+    laser() { this.tone(rnd(1500, 1900), 0.12, 'sawtooth', 0.06, 220); },
+    boom() { this.noise(0.9, 0.5, 600, 60); this.tone(90, 0.6, 'sine', 0.3, 30); },
+    warp() { this.noise(2.2, 0.4, 100, 6000); this.tone(80, 2, 'sawtooth', 0.12, 1200); },
     tier() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.18, null, i * 0.09)); },
     music(dt) {
         if (!this.ctx || S.mode !== 'play') return; this.mt -= dt; if (this.mt > 0) return;
-        const bpm = 112 + S.tier * 6; this.mt = 60 / bpm / 2; this.step++;
-        const scale = [262, 294, 330, 392, 440, 523, 587, 659], pat = [0, 2, 4, 5, 4, 2, 7, 4];
-        this.tone(scale[pat[this.step % 8]] * (this.step % 16 < 8 ? 1 : 1.122), 0.16, 'triangle', 0.05);
-        if (this.step % 4 === 0) this.tone([131, 147, 165, 131][(this.step / 4 | 0) % 4], 0.3, 'sine', 0.09);
+        const bpm = 112 + Math.min(60, S.tier * 4); this.mt = 60 / bpm / 2; this.step++;
+        const scale = S.world === 'space' ? [220, 247, 262, 330, 392, 440, 494, 523] : [262, 294, 330, 392, 440, 523, 587, 659], pat = [0, 2, 4, 5, 4, 2, 7, 4];
+        this.tone(scale[pat[this.step % 8]] * (this.step % 16 < 8 ? 1 : 1.122), 0.16, S.world === 'space' ? 'sine' : 'triangle', 0.045);
+        if (this.step % 4 === 0) this.tone([131, 147, 165, 131][(this.step / 4 | 0) % 4], 0.3, 'sine', 0.08);
     }
 };
-function buzz(v = 0.5, ms = 60, c) { (c ? [c] : ctrls).forEach(k => { const s = k.userData.src; const h = s && s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0]; if (h && h.pulse) try { h.pulse(v, ms); } catch (e) {} }); }
+function buzz(v = 0.5, ms = 60, c) { (c ? [c] : ctrls).forEach(k => { const s = k && k.userData.src; const h = s && s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0]; if (h && h.pulse) try { h.pulse(v, ms); } catch (e) {} }); }
+// konuşma: önce hazır Türkçe ses klipleri, yoksa tarayıcı sesi
+const VO = { cache: {}, q: [], busy: false, cur: null, voice: null };
+try { const pick = () => { VO.voice = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)) || null; }; pick(); speechSynthesis.onvoiceschanged = pick; } catch (e) {}
+async function clip(k) { if (k in VO.cache) return VO.cache[k]; try { const r = await fetch('ses/' + k + '.mp3'); if (!r.ok) throw 0; return VO.cache[k] = await AU.ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { return VO.cache[k] = null; } }
+function say(k, now) { if (!AU.ctx) return; if (now) { VO.q = []; try { VO.cur && VO.cur.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} VO.busy = false; } if (VO.q.length > 3) VO.q.shift(); VO.q.push(k); pumpVO(); }
+async function pumpVO() {
+    if (VO.busy || !VO.q.length) return; VO.busy = true; const k = VO.q.shift(), text = UZAY.phrases[k] || k, b = await clip(k);
+    const done = () => { VO.busy = false; VO.cur = null; setTimeout(pumpVO, 150); };
+    if (b) { const s = AU.ctx.createBufferSource(); s.buffer = b; const g = AU.ctx.createGain(); g.gain.value = 1.4; s.connect(g); g.connect(AU.ctx.destination); s.onended = done; VO.cur = s; s.start(); return; }
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; if (VO.voice) u.voice = VO.voice; u.rate = 0.95; u.pitch = 1.2; u.onend = done; u.onerror = done; speechSynthesis.speak(u); setTimeout(() => { if (VO.busy && !VO.cur) done(); }, 6000); } catch (e) { done(); }
+}
 
-// ---- PANELLER (VR içinde dokunulabilir menü ve skor) ----
+// ---- PANELLER ----
 function panel(w, h, pw, ph) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, fog: false })); m.renderOrder = 10; return { cv, g: cv.getContext('2d'), tex, m, btns: [], hover: -1 }; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-const MENU = panel(1280, 820, 2.6, 1.666); MENU.m.position.set(0, -0.15, PZ - 2.6); scene.add(MENU.m);
-const HUD = panel(768, 160, 1.5, 0.3125); HUD.m.position.set(0, 1.05, PZ - 3.2); HUD.m.rotation.x = 0.25; scene.add(HUD.m); HUD.m.visible = false;
+const MENU = panel(1280, 900, 2.6, 1.83); MENU.m.position.set(0, -0.15, -2.6); rig.add(MENU.m);
+const HUD = panel(900, 160, 1.6, 0.284); HUD.m.position.set(0, -0.55, -1.5); HUD.m.rotation.x = -0.5; rig.add(HUD.m); HUD.m.visible = false;
+const INFO = panel(1100, 360, 1.9, 0.62); INFO.m.position.set(0, 0.55, -2.4); INFO.m.rotation.x = 0.12; rig.add(INFO.m); INFO.m.visible = false; INFO.t = 0;
+function showInfo(lines, sec = 6, col = '#00f5d4') {
+    const { g, cv } = INFO; g.clearRect(0, 0, cv.width, cv.height); rr(g, 6, 6, cv.width - 12, cv.height - 12, 44); g.fillStyle = 'rgba(14,6,40,0.86)'; g.fill(); g.lineWidth = 8; g.strokeStyle = col; g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; const n = lines.length;
+    lines.forEach((l, i) => { let f = i === 0 ? 64 : 40; g.font = `bold ${f}px system-ui, sans-serif`; while (g.measureText(l).width > cv.width - 70 && f > 18) { f -= 2; g.font = `bold ${f}px system-ui`; } g.fillStyle = i === 0 ? '#ffe066' : '#ffffff'; g.fillText(l, cv.width / 2, cv.height / 2 + (i - (n - 1) / 2) * 76); });
+    INFO.tex.needsUpdate = true; INFO.m.visible = true; INFO.t = sec;
+}
 const JL = [['strawberry', '🍓', 'Çilek'], ['turquoise', '🫧', 'Turkuaz'], ['lemon', '🍋', 'Limon'], ['grape', '🍇', 'Üzüm']];
 const VL = [['rocket', '🚀', 'Roket'], ['hoverboard', '🛹', 'Kaykay'], ['car', '🏎️', 'Araba'], ['none', '🪽', 'Kanat']];
 let menuKind = 'start';
-function drawMenu() {
-    const { g, cv } = MENU; MENU.btns = []; g.clearRect(0, 0, cv.width, cv.height);
-    rr(g, 10, 10, 1260, 800, 60); g.fillStyle = 'rgba(255,255,255,0.96)'; g.fill(); g.lineWidth = 14; g.strokeStyle = '#00f5d4'; g.stroke();
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    const grad = g.createLinearGradient(300, 0, 980, 0); ['#ff1e56', '#ffbe0b', '#2ec444', '#00b4d8', '#9d4edd'].forEach((c, i) => grad.addColorStop(i / 4, c));
-    g.fillStyle = grad; g.font = 'bold 76px system-ui, sans-serif';
-    if (menuKind === 'rest') {
-        g.fillText('Mola Zamanı! 👀', 640, 200); g.fillStyle = '#4a3a6a'; g.font = 'bold 44px system-ui'; g.fillText('Gözlüğü çıkar, biraz dinlen,', 640, 330); g.fillText('pencereden uzağa bak.', 640, 395);
-        g.font = 'bold 40px system-ui'; g.fillText(`Bugün ${S.stars} ⭐ topladın!`, 640, 480);
-        btn(MENU, 390, 580, 500, 150, '#22b04b', '#158a37', '▶ DEVAM ET', 'resume', 58); return;
-    }
-    g.fillText('Jelibon Tünel Uçuşu VR', 640, 92);
-    g.fillStyle = '#6a4fb3'; g.font = 'bold 36px system-ui'; g.fillText('1. JELİBONUNU SEÇ', 640, 175);
-    JL.forEach(([k, e, n], i) => { const x = 120 + i * 270; const on = S.jelly === k; btn(MENU, x, 205, 240, 150, on ? '#fff3c4' : '#eef2ff', on ? '#ffbe0b' : '#c9d3f0', e + ' ' + n, 'j:' + k, 40, '#2b2340'); });
-    g.fillStyle = '#6a4fb3'; g.font = 'bold 36px system-ui'; g.fillText('2. ARACINI SEÇ', 640, 395);
-    VL.forEach(([k, e, n], i) => { const x = 120 + i * 270; const on = S.veh === k; btn(MENU, x, 425, 240, 150, on ? '#fff3c4' : '#eef2ff', on ? '#ffbe0b' : '#c9d3f0', e + ' ' + n, 'v:' + k, 40, '#2b2340'); });
-    btn(MENU, 300, 620, 680, 150, '#22b04b', '#158a37', menuKind === 'pause' ? '▶ DEVAM ET' : 'UÇUŞA BAŞLA! 🚀', menuKind === 'pause' ? 'resume' : 'start', 60);
-    g.fillStyle = '#7a6f8f'; g.font = '28px system-ui'; g.textAlign = 'left';
-    g.fillText(S.best ? `🏆 En iyi: ${S.best} ⭐` : '', 40, 780);
-}
 function btn(P, x, y, w, h, fill, edge, label, id, fs, col = '#fff') {
     const g = P.g, hov = P.btns.length === P.hover;
     g.save(); if (hov) { g.translate(x + w / 2, y + h / 2); g.scale(1.06, 1.06); g.translate(-x - w / 2, -y - h / 2); }
@@ -645,25 +801,45 @@ function btn(P, x, y, w, h, fill, edge, label, id, fs, col = '#fff') {
     g.fillStyle = col; g.font = `bold ${fs}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + w / 2, y + h / 2 + 2); g.restore();
     P.btns.push({ x, y, w, h, id });
 }
+function drawMenu() {
+    const { g, cv } = MENU; MENU.btns = []; g.clearRect(0, 0, cv.width, cv.height);
+    rr(g, 10, 10, 1260, 880, 60); g.fillStyle = 'rgba(255,255,255,0.96)'; g.fill(); g.lineWidth = 14; g.strokeStyle = '#00f5d4'; g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const grad = g.createLinearGradient(300, 0, 980, 0); ['#ff1e56', '#ffbe0b', '#2ec444', '#00b4d8', '#9d4edd'].forEach((c, i) => grad.addColorStop(i / 4, c));
+    g.fillStyle = grad; g.font = 'bold 72px system-ui, sans-serif';
+    if (menuKind === 'rest') {
+        g.fillText('Mola Zamanı! 👀', 640, 200); g.fillStyle = '#4a3a6a'; g.font = 'bold 44px system-ui'; g.fillText('Gözlüğü çıkar, biraz dinlen,', 640, 330); g.fillText('pencereden uzağa bak.', 640, 395);
+        g.font = 'bold 40px system-ui'; g.fillText(`Bugün ${S.stars} ⭐ topladın!`, 640, 480);
+        btn(MENU, 390, 600, 500, 150, '#22b04b', '#158a37', '▶ DEVAM ET', 'resume', 58); return;
+    }
+    g.fillText('Tünel Uçuşu: Uzay Eğitimi', 640, 88);
+    g.fillStyle = '#6a4fb3'; g.font = 'bold 34px system-ui'; g.fillText('1. JELİBONUNU SEÇ', 640, 168);
+    JL.forEach(([k, e, n], i) => { const x = 120 + i * 270, on = S.jelly === k; btn(MENU, x, 195, 240, 130, on ? '#fff3c4' : '#eef2ff', on ? '#ffbe0b' : '#c9d3f0', e + ' ' + n, 'j:' + k, 38, '#2b2340'); });
+    g.fillStyle = '#6a4fb3'; g.font = 'bold 34px system-ui'; g.fillText('2. ARACINI SEÇ', 640, 368);
+    VL.forEach(([k, e, n], i) => { const x = 120 + i * 270, on = S.veh === k; btn(MENU, x, 395, 240, 130, on ? '#fff3c4' : '#eef2ff', on ? '#ffbe0b' : '#c9d3f0', e + ' ' + n, 'v:' + k, 38, '#2b2340'); });
+    btn(MENU, 300, 570, 680, 140, '#22b04b', '#158a37', menuKind === 'pause' ? '▶ DEVAM ET' : 'UÇUŞA BAŞLA! 🚀', menuKind === 'pause' ? 'resume' : 'start', 58);
+    g.fillStyle = '#4a3a6a'; g.font = '600 27px system-ui'; g.textAlign = 'center';
+    g.fillText('Sağ tetik: GAZ  ·  Sol tetik: FREN  ·  A: tünel şekli  ·  B: dur', 640, 770);
+    g.fillText('Uzayda: sol tetik uç · sol çubuk süzül · sağ tetik LAZER · sağ çubuk dön', 640, 815);
+    g.fillStyle = '#7a6f8f'; g.font = '26px system-ui'; g.fillText(S.best ? `🏆 En iyi: ${S.best} ⭐  ·  Uzay ziyareti: ${+(localStorage.getItem('vr_visits') || 0)}` : '', 640, 860);
+}
 function drawHUD() {
     const { g, cv } = HUD; g.clearRect(0, 0, cv.width, cv.height);
-    rr(g, 6, 6, 756, 148, 50); g.fillStyle = 'rgba(20,8,50,0.72)'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#00f5d4'; g.stroke();
-    g.fillStyle = '#ffe066'; g.font = 'bold 64px system-ui'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(`⭐ ${S.stars}`, 40, 82);
-    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = 'bold 50px system-ui'; g.fillText(`${VEHICLE_TYPES[S.veh].icon} HIZ ${S.tier} · ${Math.round(S.speed * 3.6)} km/s`, 730, 82);
+    rr(g, 6, 6, 888, 148, 50); g.fillStyle = 'rgba(20,8,50,0.72)'; g.fill(); g.lineWidth = 6; g.strokeStyle = S.world === 'space' ? '#ffbe0b' : '#00f5d4'; g.stroke();
+    g.fillStyle = '#ffe066'; g.font = 'bold 58px system-ui'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(`⭐ ${S.stars}`, 36, 82);
+    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = 'bold 42px system-ui';
+    if (S.world === 'space') g.fillText(SP.hudText(), 862, 82);
+    else g.fillText(`${SHAPES[S.shape]} · ${Math.round(S.speed * 3.6)} km/s`, 862, 82);
     HUD.tex.needsUpdate = true;
 }
 function panelHit(P, r) { if (!P.m.visible) return null; ray.set(r.o, r.d); const h = ray.intersectObject(P.m)[0]; if (!h) return null; const u = h.uv.x * P.cv.width, v = (1 - h.uv.y) * P.cv.height; const i = P.btns.findIndex(b => u > b.x && u < b.x + b.w && v > b.y && v < b.y + b.h + 10); return { i, p: h.point }; }
 function showMenu(kind) { menuKind = kind; S.mode = kind === 'start' ? 'menu' : 'pause'; MENU.hover = -1; drawMenu(); MENU.tex.needsUpdate = true; MENU.m.visible = true; HUD.m.visible = kind !== 'start'; }
 function onSelect(r) {
-    if (MENU.m.visible) { const h = panelHit(MENU, r); if (!h || h.i < 0) return; const id = MENU.btns[h.i].id; AU.click(); buzz(0.4, 40);
-        if (id.startsWith('j:')) { S.jelly = id.slice(2); equip(); drawMenu(); MENU.tex.needsUpdate = true; }
-        else if (id.startsWith('v:')) { S.veh = id.slice(2); equip(); drawMenu(); MENU.tex.needsUpdate = true; }
-        else if (id === 'start') startRun(); else if (id === 'resume') { MENU.m.visible = false; S.mode = 'play'; }
-        return; }
-    if (S.mode === 'play' && S.turboCd <= 0) { S.turboT = 1.2; S.turboCd = 3; AU.noise(0.5, 0.3, 500, 2500); buzz(0.7, 120, ACT.c); }
+    const h = panelHit(MENU, r); if (!h || h.i < 0) return; const id = MENU.btns[h.i].id; AU.click(); buzz(0.4, 40);
+    if (id.startsWith('j:')) { S.jelly = id.slice(2); equip(); drawMenu(); MENU.tex.needsUpdate = true; }
+    else if (id.startsWith('v:')) { S.veh = id.slice(2); equip(); drawMenu(); MENU.tex.needsUpdate = true; }
+    else if (id === 'start') startRun(); else if (id === 'resume') { MENU.m.visible = false; S.mode = 'play'; }
 }
-
-// ---- kahraman görünümü ----
 function equip() {
     const js = JELLY_STYLES[S.jelly]; jellyBodyMat.color.setHex(js.color); jellyBodyMat.emissive.setHex(js.emissive); heroLight.color.setHex(js.color);
     const k = S.veh; Object.keys(vehicleModels).forEach(n => vehicleModels[n].visible = n === k);
@@ -674,136 +850,396 @@ function equip() {
     shieldBubble.visible = S.shield && k !== 'none';
 }
 
-// ---- parkur (dalgalar) ----
+// ---- parkur ----
 let farZ = -30, wave = 0;
-function place(o, a, z) { o.position.set(Math.cos(a) * TR, Math.sin(a) * TR, z); scene.add(o); }
+function place(o, a, z) { o.position.set(Math.cos(a) * TR, Math.sin(a) * TR, z); tunnelWorld.add(o); return o.position.clone(); }
 function spawnWave(z) {
     wave++; const base = Math.random() * Math.PI * 2;
-    if (wave % 5 === 0) { const v = ['rocket', 'hoverboard', 'car'][wave / 5 % 3 | 0]; const m = createVehiclePodMesh(v); place(m, base, z); items.push({ type: 'pod', v, mesh: m, radius: 1.8, a: base }); return 19; }
-    if (wave % 7 === 0) { const m = createRainbowRingMesh(); place(m, base, z); items.push({ type: 'ring', mesh: m, radius: 2.4, a: base }); return 19; }
+    if (wave % 5 === 0) { const v = ['rocket', 'hoverboard', 'car'][wave / 5 % 3 | 0]; const m = createVehiclePodMesh(v); items.push({ type: 'pod', v, mesh: m, radius: 1.8, b: place(m, base, z) }); return 19; }
+    if (wave % 7 === 0) { const m = createRainbowRingMesh(); items.push({ type: 'ring', mesh: m, radius: 2.4, b: place(m, base, z) }); return 19; }
     const dir = Math.random() < 0.5 ? 0.24 : -0.24;
-    for (let s = 0; s < 3; s++) { const a = base + s * dir, m = createStarMesh(); place(m, a, z - s * 4.6); items.push({ type: 'star', mesh: m, radius: 1.5, a }); }
-    if (wave > 2) { const a = base + Math.PI + (Math.random() - 0.5) * 0.65, m = createSourJellyMesh(); place(m, a, z - 6.5); obstacles.push({ mesh: m, a }); }
+    for (let s = 0; s < 3; s++) { const a = base + s * dir, m = createStarMesh(); items.push({ type: 'star', mesh: m, radius: 1.5, b: place(m, a, z - s * 4.6) }); }
+    if (wave > 2) { const a = base + Math.PI + (Math.random() - 0.5) * 0.65, m = createSourJellyMesh(); obstacles.push({ mesh: m, b: place(m, a, z - 6.5) }); }
     return 21;
 }
-function resetTrack() { items.forEach(i => scene.remove(i.mesh)); obstacles.forEach(o => scene.remove(o.mesh)); items.length = obstacles.length = 0; farZ = -30; wave = 0; while (farZ > -230) farZ -= spawnWave(farZ); }
+function resetTrack() { items.forEach(i => tunnelWorld.remove(i.mesh)); obstacles.forEach(o => tunnelWorld.remove(o.mesh)); items.length = obstacles.length = 0; farZ = -30; wave = 0; while (farZ > -230) farZ -= spawnWave(farZ); }
 function startRun() {
-    resetTrack(); Object.assign(S, { mode: 'play', ringBonus: 0, stars: 0, tier: 1, speed: 4, boost: 0, slow: 0, shield: S.veh !== 'none', turboT: 0, turboCd: 0 });
-    equip(); MENU.m.visible = false; HUD.m.visible = true; drawHUD(); AU.tier(); buzz(0.6, 150);
+    resetTrack(); Object.assign(S, { mode: 'play', world: 'tunnel', ringBonus: 0, stars: 0, tier: 1, speed: 12, shield: S.veh !== 'none', dist: 0, nextSpace: 2600, trans: null });
+    SP.leave(true); equip(); MENU.m.visible = false; HUD.m.visible = true; drawHUD(); AU.tier(); buzz(0.6, 150);
+    if (!localStorage.getItem('vr_tip2')) { localStorage.setItem('vr_tip2', 1); say('gaz'); }
 }
 function addStars(n) {
-    S.stars += n; S.total += n;
-    const t = S.stars >= 270 ? 10 + Math.floor((S.stars - 270) / 50) : TIER_AT.filter(x => S.stars >= x).length; if (t > S.tier) { S.tier = t; AU.tier(); buzz(0.8, 200); burst(heroRoot.position, 50, true); flashT = 0.6; }
+    S.stars = Math.max(0, S.stars + n); if (n > 0) S.total += n;
+    const t = S.stars >= 270 ? 10 + Math.floor((S.stars - 270) / 50) : TIER_AT.filter(x => S.stars >= x).length;
+    if (t > S.tier) { S.tier = t; AU.tier(); buzz(0.8, 200); if (S.world === 'tunnel') { burst(heroRoot.position, 50, true); S.flash = 0.6; } }
+    S.tier = Math.max(S.tier, t);
     if (S.stars > S.best) { S.best = S.stars; localStorage.setItem('vr_best', S.best); }
     if (S.stars % 5 === 0) localStorage.setItem('vr_total', S.total);
     drawHUD();
 }
-// ---- parçacıklar (havuz) ----
+// ---- parçacıklar ----
 const PG = new THREE.OctahedronGeometry(0.22, 0), PCOL = [0xff1e56, 0xffbe0b, 0x2ec444, 0x00f5d4, 0x9d4edd, 0xffffff].map(c => new THREE.MeshBasicMaterial({ color: c }));
-const pool = []; for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(PG, PCOL[i % 6]); m.visible = false; scene.add(m); pool.push({ m, v: V3(), life: 0 }); }
+const pool = []; for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(PG, PCOL[i % 6]); m.visible = false; scene.add(m); pool.push({ m, v: V3(), life: 0, s: 1 }); }
 let pi = 0;
-function burst(p, n = 24, big) { for (let i = 0; i < n; i++) { const q = pool[pi++ % pool.length]; q.m.visible = true; q.m.position.copy(p); q.v.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar((big ? 8 : 4) + Math.random() * 8); q.life = 1; } }
-let flashT = 0;
+function burst(p, n = 24, big, scale = 1) { for (let i = 0; i < n; i++) { const q = pool[pi++ % pool.length]; q.m.visible = true; q.m.position.copy(p); q.s = scale; q.v.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(((big ? 8 : 4) + Math.random() * 8) * scale); q.life = 1; } }
 
-// ---- ANA DÖNGÜ ----
+// =====================================================================
+// UZAY: Güneş sistemi (isimli gezegenler), pulsarlar, meteorlar, solucan delikleri,
+// serbest uçuş, neon lazer, eğitim görevleri
+// =====================================================================
+const SP = (() => {
+    const space = new THREE.Group(); space.visible = false; scene.add(space);
+    const SUN = V3(0, 0, 0);
+    // ---- yıldızlar, samanyolu, bulutsular ----
+    {
+        const N = 7000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color();
+        for (let i = 0; i < N; i++) {
+            let v = V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); if (i < N * 0.45) { v.y *= 0.12; v.normalize(); } // samanyolu bandı
+            v.multiplyScalar(2600); pos.set([v.x, v.y, v.z], i * 3); c.setHSL(rnd(0.55, 0.7) + (Math.random() < 0.2 ? 0.4 : 0), rnd(0.2, 0.7), rnd(0.65, 1)); col.set([c.r, c.g, c.b], i * 3);
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        space.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false })));
+    }
+    const glowTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
+    const glow = (color, size, op = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.scale.setScalar(size); return s; };
+    [[0xb04cff, 1500, -1900, 300], [0x3a7bff, -1700, 400, -1200], [0xff4fa3, 900, 1700, 1100], [0x00d1c1, -600, -1300, 1900], [0xff9a3d, 1900, 200, -400]].forEach(([c, x, y, z]) => { const s = glow(c, rnd(900, 1500), 0.22); s.position.set(x, y, z); space.add(s); });
+    // ---- doku üreticileri ----
+    function tex(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t; }
+    const blobs = (g, w, h, n, cols, rmin, rmax) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); const x = rnd(0, w), y = rnd(h * 0.1, h * 0.9), r = rnd(rmin, rmax); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28, rr2 = r * rnd(0.6, 1.2); g.lineTo(x + Math.cos(a) * rr2 * 1.6, y + Math.sin(a) * rr2); } g.fill(); } };
+    const bands = (g, w, h, cols, n) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; const y = i / n * h; g.fillRect(0, y, w, h / n + 1); } g.globalAlpha = 0.25; for (let i = 0; i < 60; i++) { g.fillStyle = cols[(i * 7) % cols.length]; g.fillRect(rnd(0, w), rnd(0, h), rnd(30, 200), rnd(2, 8)); } g.globalAlpha = 1; };
+    const craters = (g, w, h, n, c) => { for (let i = 0; i < n; i++) { const x = rnd(0, w), y = rnd(0, h), r = rnd(3, 18); g.fillStyle = c; g.globalAlpha = 0.35; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 0.2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * 0.25, y - r * 0.25, r * 0.6, 0, 7); g.fill(); } g.globalAlpha = 1; };
+    const T = {
+        merkur: tex(512, 256, (g, w, h) => { g.fillStyle = '#9b958e'; g.fillRect(0, 0, w, h); craters(g, w, h, 140, '#5e5a55'); }),
+        venus: tex(512, 256, (g, w, h) => { bands(g, w, h, ['#e8c57a', '#f1d79a', '#d9ae5f', '#f5e2b0'], 14); }),
+        dunya: tex(1024, 512, (g, w, h) => { g.fillStyle = '#1f6fd1'; g.fillRect(0, 0, w, h); blobs(g, w, h, 16, ['#3aa25a', '#58b85a', '#a7884f'], 40, 110); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 30, w, 30); g.globalAlpha = 0.55; for (let i = 0; i < 70; i++) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(20, 90), rnd(4, 12), 0, 0, 7); g.fill(); } g.globalAlpha = 1; }),
+        ay: tex(512, 256, (g, w, h) => { g.fillStyle = '#9d9da6'; g.fillRect(0, 0, w, h); craters(g, w, h, 120, '#5c5c66'); }),
+        mars: tex(512, 256, (g, w, h) => { g.fillStyle = '#c1502e'; g.fillRect(0, 0, w, h); blobs(g, w, h, 22, ['#8e3519', '#d9744a', '#a8421f'], 15, 50); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 12); }),
+        jupiter: tex(1024, 512, (g, w, h) => { bands(g, w, h, ['#d8b58a', '#f2e2c4', '#b07a4f', '#e6caa0', '#9c6a43', '#f5ead3'], 18); g.fillStyle = '#c0452c'; g.beginPath(); g.ellipse(w * 0.65, h * 0.62, 60, 30, 0, 0, 7); g.fill(); g.fillStyle = '#e07a55'; g.beginPath(); g.ellipse(w * 0.65, h * 0.62, 38, 17, 0, 0, 7); g.fill(); }),
+        saturn: tex(1024, 512, (g, w, h) => { bands(g, w, h, ['#e9d29d', '#f6e7c1', '#cfae6f', '#efdcaa'], 16); }),
+        uranus: tex(512, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#a9f0f2'); r.addColorStop(1, '#5ec9d6'); g.fillStyle = r; g.fillRect(0, 0, w, h); }),
+        neptun: tex(512, 256, (g, w, h) => { bands(g, w, h, ['#2f5bd8', '#3c6ef0', '#2447b8', '#4a7cf5'], 10); g.fillStyle = '#16307e'; g.beginPath(); g.ellipse(w * 0.4, h * 0.6, 34, 16, 0, 0, 7); g.fill(); }),
+        sun: tex(512, 256, (g, w, h) => { g.fillStyle = '#ffb21a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${255},${rnd(120, 230) | 0},${rnd(0, 60) | 0},${rnd(0.2, 0.6)})`; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), rnd(2, 14), 0, 7); g.fill(); } })
+    };
+    // ---- güneş ----
+    const sunM = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: T.sun, fog: false })); space.add(sunM);
+    const sunGlows = [glow(0xffc04a, 260, 0.9), glow(0xff7a1a, 520, 0.45), glow(0xfff3c0, 170, 0.9)]; sunGlows.forEach(s => space.add(s));
+    const sunLight = new THREE.PointLight(0xfff1d6, 1.15, 0); space.add(sunLight);
+    space.add(new THREE.AmbientLight(0x404a6a, 0.3));
+    // ---- gezegenler ----
+    const label = (text, color) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d'); g.font = 'bold 72px system-ui, sans-serif'; const w = Math.min(500, g.measureText(text).width + 70); rr(g, (512 - w) / 2, 14, w, 100, 50); g.fillStyle = 'rgba(10,6,30,0.75)'; g.fill(); g.lineWidth = 6; g.strokeStyle = color; g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, depthTest: false, fog: false })); s.renderOrder = 5; return s; };
+    const PL = UZAY.planets; // [anahtar, ad, ...]
+    const DEF = { merkur: [150, 5, '#b9b3ab'], venus: [215, 9, '#f2d38a'], dunya: [290, 9.5, '#5aa9ff'], mars: [370, 7, '#ff7a4a'], jupiter: [500, 30, '#e8c49a'], saturn: [650, 25, '#f2dca0'], uranus: [790, 15, '#8fe8ef'], neptun: [910, 14.5, '#5a8cff'] };
+    const bodies = [];
+    const sunB = { k: 'gunes', name: 'GÜNEŞ', r: 60, mesh: sunM, pos: SUN, lab: label('GÜNEŞ', '#ffbe0b'), visited: false };
+    space.add(sunB.lab); bodies.push(sunB);
+    Object.entries(DEF).forEach(([k, [orb, r, col]], i) => {
+        const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshStandardMaterial({ map: T[k], roughness: 0.85, metalness: 0 })); g.add(m);
+        if (k === 'saturn' || k === 'uranus') {
+            const rg = new THREE.RingGeometry(r * 1.35, r * (k === 'saturn' ? 2.4 : 1.7), 96, 1); const uv = rg.attributes.uv, p = rg.attributes.position;
+            for (let j = 0; j < uv.count; j++) { const d = Math.hypot(p.getX(j), p.getY(j)); uv.setXY(j, (d - r * 1.35) / (r * (k === 'saturn' ? 1.05 : 0.35)), 0.5); }
+            const rt = tex(256, 4, (gg, w) => { for (let x = 0; x < w; x++) { gg.fillStyle = `rgba(${k === 'saturn' ? '230,210,160' : '180,240,245'},${(0.25 + 0.6 * Math.abs(Math.sin(x * 0.17)) * (x % 37 < 4 ? 0.1 : 1)).toFixed(2)})`; gg.fillRect(x, 0, 1, 4); } });
+            const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: rt, side: THREE.DoubleSide, transparent: true, depthWrite: false })); ring.rotation.x = Math.PI / 2 - (k === 'uranus' ? 1.5 : 0.45); g.add(ring);
+        }
+        if (k === 'uranus') m.rotation.z = 1.7;
+        const a = i * 1.9 + 0.6, y = rnd(-25, 25); g.position.set(Math.cos(a) * orb, y, Math.sin(a) * orb); space.add(g);
+        const name = PL.find(p => p[0] === k)[1].toLocaleUpperCase('tr-TR');
+        const b = { k, name, r, mesh: g, pos: g.position, orb, a, y, lab: label(name, col), visited: false, spin: m }; space.add(b.lab); bodies.push(b);
+        if (k === 'dunya') { const moon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 32, 20), new THREE.MeshStandardMaterial({ map: T.ay, roughness: 0.95 })); space.add(moon); const mb = { k: 'ay', name: 'AY', r: 2.6, mesh: moon, pos: moon.position, lab: label('AY', '#e0e0ea'), visited: false, host: b }; space.add(mb.lab); bodies.push(mb); }
+    });
+    // ---- pulsarlar ----
+    const pulsars = [[-1100, 300, -900], [1300, -250, 700]].map(([x, y, z]) => {
+        const g = new THREE.Group(); g.position.set(x, y, z); space.add(g);
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0xcff6ff })));
+        const core = glow(0x9fe8ff, 90, 1); g.add(core);
+        const beamG = new THREE.ConeGeometry(26, 420, 24, 1, true); beamG.translate(0, -210, 0);
+        const bm = new THREE.MeshBasicMaterial({ color: 0x8fdcff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        const spin = new THREE.Group(); spin.rotation.z = 0.5; g.add(spin); const b1 = new THREE.Mesh(beamG, bm), b2 = new THREE.Mesh(beamG, bm); b2.rotation.z = Math.PI; spin.add(b1, b2);
+        const lab = label('PULSAR', '#9fe8ff'); space.add(lab);
+        return { g, spin, core, lab, pos: g.position, r: 6, name: 'PULSAR', k: 'pulsar', visited: false };
+    });
+    // ---- solucan delikleri ----
+    const whMat = () => new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, c1: { value: new THREE.Color(rnd(0, 1) < 0.5 ? 0xb04cff : 0x00e5ff) }, c2: { value: new THREE.Color(0xff4fa3) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+        fragmentShader: 'uniform float t; uniform vec3 c1, c2; varying vec2 vUv; void main(){ vec2 p = vUv - 0.5; float r = length(p) * 2.0, a = atan(p.y, p.x); float s = sin(a * 5.0 + 9.0 / (r + 0.15) - t * 4.0); float k = smoothstep(1.0, 0.2, r) * (0.55 + 0.45 * s); vec3 c = mix(c1, c2, 0.5 + 0.5 * sin(r * 8.0 - t * 3.0)); c += vec3(1.0) * smoothstep(0.25, 0.0, r); gl_FragColor = vec4(c * k, k); }' });
+    const holes = [];
+    function makeHole(p) {
+        const g = new THREE.Group(); g.position.copy(p); space.add(g);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(22, 64), whMat()); g.add(disc);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(22, 1.4, 12, 64), new THREE.MeshBasicMaterial({ color: 0xffe9ff })); g.add(rim);
+        const beacon = glow(0xff8cff, 160, 0.9); g.add(beacon);
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1600, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xff8cff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(beam);
+        const lab = label('SOLUCAN DELİĞİ', '#ff8cff'); space.add(lab);
+        const h = { g, disc, rim, beacon, beam, lab, pos: g.position, r: 22, name: 'SOLUCAN DELİĞİ', k: 'hole' }; holes.push(h); return h;
+    }
+    // ---- meteorlar ----
+    const rockG = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = V3(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(0.75 + Math.sin(v.x * 3.1) * 0.12 + Math.cos(v.y * 4.3 + v.z) * 0.12 + Math.random() * 0.08); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; })();
+    const rockMs = [0x7a6553, 0x5e5a63, 0x8a5a3a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true, emissive: 0x2a0f00, emissiveIntensity: 0.4 }));
+    const meteors = [];
+    function spawnMeteor(p, v, r) { const m = new THREE.Mesh(rockG, rockMs[Math.random() * 3 | 0]); m.scale.setScalar(r); m.position.copy(p); space.add(m); const tail = glow(0xff7a2a, r * 4, 0.5); m.add(tail); meteors.push({ m, v, r, spin: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)), tail }); }
+    function killMeteor(M, byLaser) { space.remove(M.m); meteors.splice(meteors.indexOf(M), 1); burst(M.m.position, 30, true, 3 + M.r * 0.5); const f = glow(0xffb36a, M.r * 8, 1); f.position.copy(M.m.position); space.add(f); flashes.push({ s: f, t: 0.5 }); AU.boom(); if (byLaser) { addStars(2); if (Math.random() < 0.3) say('patladi'); } }
+    const flashes = [];
+    // ---- lazerler ----
+    const boltG = new THREE.BoxGeometry(0.08, 0.08, 6); boltG.translate(0, 0, -3);
+    const boltCols = [0xff2bd6, 0x2bf3ff, 0x7dff4a, 0xffe14a];
+    const bolts = []; for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(boltG, new THREE.MeshBasicMaterial({ color: boltCols[i % 4], transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); const gl = glow(boltCols[i % 4], 2.2, 0.9); gl.position.z = -5.5; m.add(gl); m.visible = false; space.add(m); bolts.push({ m, v: V3(), life: 0 }); }
+    let bix = 0;
+    function shoot(c) {
+        const r = c ? rayOf(c) : camRay(); const b = bolts[bix++ % bolts.length];
+        b.m.visible = true; b.m.position.copy(r.o).addScaledVector(r.d, 0.2); b.m.quaternion.setFromUnitVectors(V3(0, 0, -1), r.d); b.v.copy(r.d).multiplyScalar(420).add(ST.vel); b.life = 1.6;
+        AU.laser(); buzz(0.35, 18, c);
+        if (c) { const tip = c.userData.wand.userData.tip; tip.scale.setScalar(2.2); setTimeout(() => tip.scale.setScalar(1), 60); }
+    }
+    // ---- durum ----
+    const ST = { on: false, vel: V3(), mission: null, missionDone: false, t: 0, meteorT: 12, fireHeld: 0, prevFire: false, snap: true, holeHint: false, labelsT: 0, sayCd: 0 };
+    const arrow = new THREE.Group(); { const c = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 16), new THREE.MeshBasicMaterial({ color: 0xffe066 })); c.rotation.x = Math.PI / 2; arrow.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.008, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffe066 })); arrow.add(r); }
+    arrow.position.set(0, -0.32, -0.9); rig.add(arrow); arrow.visible = false;
+    const vign = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false })); m.position.z = -0.12; m.renderOrder = 98; camera.add(m); return m; })();
+    function target() { if (!ST.missionDone && ST.mission) return ST.mission; let best = null, bd = 1e9; holes.forEach(h => { const d = h.pos.distanceTo(rig.position); if (d < bd) { bd = d; best = h; } }); return best; }
+    function enter() {
+        ST.on = true; S.world = 'space'; space.visible = true; tunnelWorld.visible = false; scene.fog = null; camera.far = 5000; camera.updateProjectionMatrix();
+        rig.position.set(0, 60, 1150); rig.rotation.set(0, 0, 0); ST.vel.set(0, 0, -30);
+        holes.forEach(h => { space.remove(h.g); space.remove(h.lab); }); holes.length = 0;
+        for (let i = 0; i < 3; i++) { const a = rnd(0, 6.28), d = rnd(380, 980); makeHole(V3(Math.cos(a) * d, rnd(-160, 160), Math.sin(a) * d)); }
+        meteors.slice().forEach(M => { space.remove(M.m); }); meteors.length = 0;
+        for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), d = rnd(200, 1000); spawnMeteor(V3(Math.cos(a) * d, rnd(-120, 120), Math.sin(a) * d), V3(rnd(-4, 4), rnd(-1, 1), rnd(-4, 4)), rnd(2, 7)); }
+        const cands = bodies.filter(b => b.k !== 'gunes'); const visits = +(localStorage.getItem('vr_visits') || 0);
+        ST.mission = cands[(visits * 3 + 2) % cands.length]; ST.missionDone = false; ST.t = 0; ST.meteorT = 25; ST.holeHint = false;
+        bodies.forEach(b => b.visited = false); pulsars.forEach(p => p.visited = false);
+        localStorage.setItem('vr_visits', visits + 1);
+        AU.warp(); S.flash = 1;
+        say('uzaya', true); if (visits < 2) say('kontrol'); say('m_' + ST.mission.k);
+        showInfo(['🚀 UZAYA ÇIKTIN!', `Görev: ${ST.mission.name} bul ve yanına uç`, 'Sol tetik: uç · Sağ tetik: lazer'], 8, '#ffbe0b');
+        drawHUD();
+    }
+    function leave(silent) {
+        if (!ST.on && silent) { space.visible = false; tunnelWorld.visible = true; return; }
+        ST.on = false; S.world = 'tunnel'; space.visible = false; tunnelWorld.visible = true; arrow.visible = false; vign.material.opacity = 0;
+        scene.fog = new THREE.FogExp2(0x0b0324, 0.011); camera.far = 400; camera.updateProjectionMatrix();
+        rig.position.set(0, 0, PZ); rig.rotation.set(0, 0, 0);
+        bolts.forEach(b => { b.life = 0; b.m.visible = false; });
+    }
+    function hudText() { const t = target(); if (!t) return ''; const d = Math.max(0, t.pos.distanceTo(rig.position) - t.r); return `${ST.missionDone ? '🌀' : '🎯'} ${t.name} · ${Math.round(d)} m`; }
+    function input(dt) {
+        const L = byHand('left'), R = byHand('right'); const gl = L && L.userData.src.gamepad, gr = R && R.userData.src.gamepad;
+        const head = camRay(); const fw = head.d.clone(); const right = V3().crossVectors(fw, V3(0, 1, 0)).normalize();
+        const want = V3();
+        // sol çubuk: süzülme (başın baktığı yöne göre)
+        const lx = gl ? gl.axes[2] || 0 : (KEYS.a ? -1 : KEYS.d ? 1 : 0), ly = gl ? gl.axes[3] || 0 : (KEYS.w ? -1 : KEYS.s ? 1 : 0);
+        if (Math.hypot(lx, ly) > 0.12) want.addScaledVector(fw, -ly * 40).addScaledVector(right, lx * 30);
+        // sol tetik: gösterilen yöne oransal uçuş (az bas = yavaş, çok bas = çok hızlı)
+        const lt = gl ? (gl.buttons[0] && gl.buttons[0].value) || 0 : (KEYS.shift ? 1 : 0);
+        if (lt > 0.03) { const d = L ? rayOf(L).d : fw; want.addScaledVector(d, 20 + Math.pow(lt, 2) * 520); }
+        // sağ çubuk: dön ve yüksel/alçal
+        const rx = gr ? gr.axes[2] || 0 : (KEYS.q ? -1 : KEYS.e ? 1 : 0), ry = gr ? gr.axes[3] || 0 : 0;
+        if (Math.abs(rx) > 0.7 && ST.snap) { ST.snap = false; rig.rotation.y -= Math.sign(rx) * Math.PI / 6; vign.material.opacity = 0.8; }
+        if (Math.abs(rx) < 0.3) ST.snap = true;
+        if (Math.abs(ry) > 0.2) want.y += -ry * 30;
+        ST.vel.lerp(want, Math.min(1, dt * (lt > 0.03 ? 2.2 : 1.4)));
+        rig.position.addScaledVector(ST.vel, dt);
+        // sağ tetik: lazer — tek bas = tek atış, basılı tut = çok hızlı seri ateş
+        const rt = gr ? (gr.buttons[0] && gr.buttons[0].value) || 0 : (KEYS.f || MOUSE.down ? 1 : 0), fire = rt > 0.35;
+        if (fire && !ST.prevFire) { shoot(R); ST.fireHeld = 0; }
+        else if (fire) { ST.fireHeld += dt; const rate = 1 / (10 + rt * 10); while (ST.fireHeld > 0.18 + rate) { ST.fireHeld -= rate; shoot(R); } }
+        ST.prevFire = fire;
+    }
+    function tick(dt, T) {
+        if (!ST.on) return;
+        ST.t += dt; ST.sayCd -= dt;
+        if (S.mode === 'play') input(dt);
+        const sp = ST.vel.length(); vign.material.opacity = Math.max(vign.material.opacity * 0.9, clamp((sp - 60) / 300, 0, 0.42));
+        AU.engSet(sp * 0.6, S.mode === 'play');
+        // gezegen dönüşleri ve yörüngeler
+        sunM.rotation.y += dt * 0.02; sunGlows[0].material.opacity = 0.8 + Math.sin(T * 2) * 0.1;
+        bodies.forEach(b => { if (b.orb) { b.a += dt * 0.004 * (600 / b.orb); b.pos.set(Math.cos(b.a) * b.orb, b.y, Math.sin(b.a) * b.orb); b.spin.rotation.y += dt * 0.1; } if (b.host) { const a = T * 0.15; b.pos.set(b.host.pos.x + Math.cos(a) * 24, b.host.pos.y + 3, b.host.pos.z + Math.sin(a) * 24); } });
+        // etiketler (uzaktan da okunur)
+        const cam = V3().setFromMatrixPosition(camera.matrixWorld);
+        [...bodies, ...pulsars, ...holes].forEach(b => { const d = cam.distanceTo(b.pos); const s = clamp(d * 0.05, 1.2, 140); b.lab.scale.set(s * 4, s, 1); b.lab.position.copy(b.pos); b.lab.position.y += b.r * 1.25 + s * 0.6; });
+        // ziyaret / bilgi
+        [...bodies, ...pulsars].forEach(b => {
+            const d = cam.distanceTo(b.pos) - b.r;
+            if (d < Math.max(45, b.r * 3) && !b.visited) {
+                b.visited = true; addStars(3);
+                if (b.k === 'pulsar') { say('pulsar'); showInfo(['💫 PULSAR', 'Deniz feneri gibi dönen, sönmüş bir yıldız'], 7, '#9fe8ff'); }
+                else { say('f_' + b.k); showInfo([b.name, UZAY.phrases['f_' + b.k]], 8, '#00f5d4'); }
+                if (b === ST.mission && !ST.missionDone) { ST.missionDone = true; addStars(10); AU.tier(); buzz(0.9, 300); burst(cam.clone().addScaledVector(camRay().d, 6), 60, true, 1.5); say('gorevtamam'); say('solucan'); }
+            }
+            if (d < 0) { const n = cam.clone().sub(b.pos).normalize(); rig.position.addScaledVector(n, -d + 1); ST.vel.multiplyScalar(-0.3); AU.hit(); buzz(1, 200); }
+        });
+        // pulsarlar
+        pulsars.forEach((p, i) => { p.spin.rotation.y += dt * (2.5 + i); p.core.material.opacity = 0.6 + 0.4 * Math.abs(Math.sin(T * 6 + i)); });
+        // solucan delikleri: yan sön, içinden geç
+        holes.forEach((h, i) => {
+            h.disc.material.uniforms.t.value = T; h.g.lookAt(cam); const pulse = 0.5 + 0.5 * Math.sin(T * 3 + i * 2);
+            h.beacon.material.opacity = 0.35 + pulse * 0.65; h.beacon.scale.setScalar(120 + pulse * 120 + cam.distanceTo(h.pos) * 0.05); h.rim.scale.setScalar(1 + pulse * 0.06); h.beam.material.opacity = 0.05 + pulse * 0.12;
+            if (cam.distanceTo(h.pos) < h.r * 0.9 && S.mode === 'play') { exitToTunnel(); }
+        });
+        if (!ST.holeHint && ST.t > 150) { ST.holeHint = true; const h = holes[0]; h.pos.copy(cam).addScaledVector(camRay().d, 160); say('yakinda'); } // bulamazsa önüne getir
+        // meteorlar
+        ST.meteorT -= dt;
+        if (ST.meteorT <= 0 && S.mode === 'play') { ST.meteorT = rnd(22, 35); say('meteor'); const fwd = camRay().d; for (let i = 0; i < 9; i++) { const p = cam.clone().addScaledVector(fwd, rnd(260, 380)).add(V3(rnd(-60, 60), rnd(-40, 40), rnd(-60, 60))); const v = cam.clone().add(V3(rnd(-25, 25), rnd(-15, 15), rnd(-25, 25))).sub(p).normalize().multiplyScalar(rnd(35, 55)); spawnMeteor(p, v, rnd(3, 8)); } }
+        meteors.slice().forEach(M => {
+            M.m.position.addScaledVector(M.v, dt); M.m.rotation.x += M.spin.x * dt; M.m.rotation.y += M.spin.y * dt;
+            const d = M.m.position.distanceTo(cam);
+            if (d < M.r + 2.2 && S.mode === 'play') { killMeteor(M, false); addStars(-3); S.flash = 0.8; buzz(1, 400); if (ST.sayCd <= 0) { say('carpti'); ST.sayCd = 4; } }
+            else if (d > 2200) { space.remove(M.m); meteors.splice(meteors.indexOf(M), 1); }
+        });
+        // lazerler
+        bolts.forEach(b => {
+            if (b.life <= 0) return; b.life -= dt; const from = b.m.position.clone(); b.m.position.addScaledVector(b.v, dt);
+            for (const M of meteors) { // ışın-küre çarpışma (hızlı mermi kaçmasın)
+                const seg = b.m.position.clone().sub(from), L2 = seg.lengthSq(), t = clamp(M.m.position.clone().sub(from).dot(seg) / (L2 || 1), 0, 1), c = from.clone().addScaledVector(seg, t);
+                if (c.distanceTo(M.m.position) < M.r + 1.2) { killMeteor(M, true); b.life = 0; break; }
+            }
+            if (b.life <= 0) b.m.visible = false;
+        });
+        flashes.slice().forEach(f => { f.t -= dt; f.s.material.opacity = Math.max(0, f.t * 2); if (f.t <= 0) { space.remove(f.s); flashes.splice(flashes.indexOf(f), 1); } });
+        // yön oku
+        const tg = target(); if (tg) { arrow.visible = true; const p = tg.pos.clone(); arrow.lookAt(p); arrow.children[1].material.color.setHex(ST.missionDone ? 0xff8cff : 0xffe066); arrow.children[0].material.color.copy(arrow.children[1].material.color); }
+        ST.labelsT -= dt; if (ST.labelsT <= 0) { ST.labelsT = 0.5; drawHUD(); }
+    }
+    function exitToTunnel() {
+        say('giris', true); AU.warp(); buzz(1, 600); S.flash = 1.4;
+        leave(); S.hue = (S.hue + 1) % TINTS.length; tunU.uTint.value.setRGB(...TINTS[S.hue]);
+        S.trans = { k: 'in', t: 0 }; S.nextSpace = S.dist + 2600 + S.visits * 600; S.visits++; S.speed = Math.max(S.speed, 40);
+        resetTrack(); drawHUD();
+    }
+    return { enter, leave, tick, hudText, get on() { return ST.on; }, ST, space, bodies };
+})();
+
+// =====================================================================
+// ANA DÖNGÜ: tünel (gaz/fren, bükülme, bulanıklık) ↔ uzay geçişleri
+// =====================================================================
+const KEYS = {};
 const clock = new THREE.Clock(); let T = 0;
+function pads() { // kumanda değerleri
+    const r = byHand('right'), l = byHand('left'), gr = r && r.userData.src.gamepad, gl = l && l.userData.src.gamepad;
+    return { r, l, gr, gl, rt: gr ? (gr.buttons[0] && gr.buttons[0].value) || 0 : 0, lt: gl ? (gl.buttons[0] && gl.buttons[0].value) || 0 : 0 };
+}
+function edgeBtn(c, i) { if (!c) return false; const gp = c.userData.src.gamepad, p = !!(gp.buttons[i] && gp.buttons[i].pressed), pv = c.userData.pv, e = p && !pv[i]; pv[i] = p; return e; }
+function nextShape() { S.shape = (S.shape + 1) % 4; say('sekil' + S.shape, true); AU.noise(0.4, 0.2, 300, 2000); buzz(0.5, 80); drawHUD(); showInfo([['➖', '〰️', '🌀', '⭕'][S.shape] + ' ' + SHAPES[S.shape].toLocaleUpperCase('tr-TR') + ' TÜNEL'], 2, '#ff70a6'); }
 function loop() {
     const dt = Math.min(0.05, clock.getDelta()); T += dt;
-    const xr = renderer.xr.isPresenting;
-    // kontrol: işaretçi ışını → hedef açı
+    const xr = renderer.xr.isPresenting, P = pads();
     const r = pointerRay(); ray.set(r.o, r.d);
-    ctrls.forEach(c => { const w = c.userData.wand; if (!w) return; w.userData.line.scale.z = 8; w.userData.dot.visible = false; });
-    let menuHover = -1;
+    ctrls.forEach(c => { const w = c.userData.wand; w.userData.line.scale.z = 8; w.userData.dot.visible = false; w.userData.line.visible = S.world === 'tunnel' || MENU.m.visible; });
+    // menü
     if (MENU.m.visible) {
-        const h = panelHit(MENU, r); menuHover = h ? h.i : -1;
-        if (h && ACT.c && xr) { const w = ACT.c.userData.wand; const d = h.p.distanceTo(r.o); w.userData.line.scale.z = d; w.userData.dot.visible = true; w.userData.dot.position.set(0, 0, -d); }
-        if (menuHover !== MENU.hover) { MENU.hover = menuHover; drawMenu(); MENU.tex.needsUpdate = true; if (menuHover >= 0) buzz(0.15, 15, ACT.c); }
+        const h = panelHit(MENU, r), hv = h ? h.i : -1;
+        if (h && ACT.c && xr) { const w = ACT.c.userData.wand, d = h.p.distanceTo(r.o); w.userData.line.scale.z = d; w.userData.dot.visible = true; w.userData.dot.position.set(0, 0, -d); }
+        if (hv !== MENU.hover) { MENU.hover = hv; drawMenu(); MENU.tex.needsUpdate = true; if (hv >= 0) buzz(0.15, 15, ACT.c); }
     }
-    if (S.mode === 'play' && Math.abs(r.d.z) > 0.05) {
-        const t = (HZ - r.o.z) / r.d.z;
-        if (t > 0) { const x = r.o.x + r.d.x * t, y = r.o.y + r.d.y * t; if (Math.hypot(x, y) > 0.6) S.target = Math.atan2(y, x);
-            if (ACT.c && xr) { const w = ACT.c.userData.wand; const p = V3(Math.cos(S.target) * TR, Math.sin(S.target) * TR, HZ), d = Math.min(30, p.distanceTo(r.o)); w.userData.line.scale.z = d; } }
+    // B / Y: durdur
+    ctrls.forEach(c => { if (!c.userData.src || !c.userData.src.gamepad) return; if (edgeBtn(c, 5) && (S.mode === 'play' || S.mode === 'pause')) { if (S.mode === 'play') showMenu('pause'); else { MENU.m.visible = false; S.mode = 'play'; } } });
+    const play = S.mode === 'play';
+    INFO.t -= dt; if (INFO.t <= 0) INFO.m.visible = false;
+    if (play) { S.playT += dt; AU.music(dt); if (!S.restShown && S.playT > 15 * 60) { S.restShown = true; showMenu('rest'); } }
+    S.flash = Math.max(0, S.flash - dt * 1.5);
+
+    if (S.world === 'space') { SP.tick(dt, T); finish(dt); return; }
+
+    // ---------------- TÜNEL ----------------
+    // gaz / fren (oransal) — sağ tetik ne kadar basılırsa o kadar hızlanır; sınır yok
+    S.thr = xr ? P.rt : (KEYS.w ? 1 : 0); S.brk = xr ? P.lt : (KEYS.s ? 1 : 0);
+    if (play) {
+        const acc = S.thr * (10 + S.speed * 0.55), dec = S.brk * (25 + S.speed * 1.1);
+        S.speed = Math.max(6, S.speed + (acc - dec) * dt);
+        if (S.kick > 0) S.kick = Math.max(0, S.kick - dt * 30);
+        S.hitT -= dt;
+        S.hudT = (S.hudT || 0) - dt; if (S.hudT <= 0) { S.hudT = 0.4; drawHUD(); }
+        if (S.speed > 600 && !S.saidFast) { S.saidFast = true; say('hizli'); }
+        // tünel şekli: A veya sağ yan tetik
+        if (edgeBtn(P.r, 4) || edgeBtn(P.r, 1) || KEYS._shape) { KEYS._shape = false; nextShape(); }
+        // jelibonu çevirme: işaretçi + sağ çubuk
+        if (Math.abs(r.d.z) > 0.05) { const t = (HZ - r.o.z) / r.d.z; if (t > 0) { const x = r.o.x + r.d.x * t, y = r.o.y + r.d.y * t; if (Math.hypot(x, y) > 0.6) S.target = Math.atan2(y, x); if (ACT.c && xr) { const p = V3(Math.cos(S.target) * TR, Math.sin(S.target) * TR, HZ); ACT.c.userData.wand.userData.line.scale.z = Math.min(30, p.distanceTo(r.o)); } } }
+        if (P.gr && Math.abs(P.gr.axes[2] || 0) > 0.25) S.target -= P.gr.axes[2] * dt * 3.2;
+        S.dist += S.speed * dt;
+        if (S.dist > S.nextSpace && !S.trans) { S.trans = { k: 'out', t: 0 }; AU.warp(); say('uzaya', true); }
     }
-    // kol çubuğu ve düğmeler
-    ctrls.forEach(c => { const s = c.userData.src, gp = s && s.gamepad; if (!gp) return; const ax = gp.axes[2] || 0; if (Math.abs(ax) > 0.25 && S.mode === 'play') S.target -= ax * dt * 3.2 * (s.handedness === 'left' ? 1 : 1);
-        const b = gp.buttons[5] && gp.buttons[5].pressed; if (b && !c.userData.bPrev && (S.mode === 'play' || S.mode === 'pause')) { if (S.mode === 'play') showMenu('pause'); else { MENU.m.visible = false; S.mode = 'play'; } } c.userData.bPrev = b; });
-    // kahraman yörüngede
+    AU.engSet(S.speed, play);
+    const v = play ? S.speed + S.kick : 3, step = v * dt;
+    S.ph += step * 0.006;
+    // şekil geçişi yumuşak
+    S.Wt.forEach((w, i) => S.Wt[i] += ((i === S.shape ? 1 : 0) - w) * Math.min(1, dt * 0.8));
+    tunU.uW.value.set(S.Wt[1], S.Wt[2], S.Wt[3]); tunU.uPh.value = S.ph;
+    // bulanıklık: hız arttıkça her şey akar
+    const blur = clamp((v - 35) / 320, 0, 1); tunU.uBlur.value = blur;
+    tunU.uOff.value.y -= step / 30; tunU.uOff.value.x += dt * (0.02 + blur * 0.15);
+    tunU.uFlash.value = 1 + S.flash * 1.6;
+    // kahraman
     let d = S.target - S.angle; d = Math.atan2(Math.sin(d), Math.cos(d));
     const want = Math.max(-4, Math.min(4, d * 7)); S.aVel += (want - S.aVel) * Math.min(1, dt * 10); S.angle += S.aVel * dt;
     const hx = Math.cos(S.angle) * TR, hy = Math.sin(S.angle) * TR;
     heroRoot.position.set(hx, hy, HZ); heroRoot.up.set(-Math.cos(S.angle), -Math.sin(S.angle), 0); heroRoot.lookAt(hx, hy, HZ - 10);
-    heroTiltGroup.rotation.z = -S.aVel * 0.12 + Math.sin(T * 3) * 0.04; jellyGroup.position.y += Math.sin(T * 6) * 0.002;
+    heroTiltGroup.rotation.z = -S.aVel * 0.12 + Math.sin(T * 3) * 0.04;
     heroLight.position.set(hx * 0.8, hy * 0.8, HZ + 2);
-    marker.position.set(Math.cos(S.target) * TR, Math.sin(S.target) * TR, HZ - 0.5); marker.visible = S.mode === 'play'; marker.material.opacity = 0.35 + Math.sin(T * 6) * 0.15;
-    thrusterFlame.scale.set(1, 1, 0.8 + Math.random() * 0.4 + (S.boost > 0 || S.turboT > 0 ? 0.8 : 0));
-    // hız
-    let v = 3;
-    if (S.mode === 'play') {
-        S.playT += dt; AU.music(dt);
-        let target = 16 + (S.tier - 1) * 2.6 + VEHICLE_TYPES[S.veh].speedBonus * 0.45 + S.ringBonus; // sınır yok
-        if (S.boost > 0) { S.boost -= dt; target += 12; } if (S.turboT > 0) { S.turboT -= dt; target += 8; } if (S.slow > 0) { S.slow -= dt; target *= 0.6; }
-        S.turboCd -= dt; S.hitT -= dt;
-        S.speed += (target - S.speed) * Math.min(1, dt * 1.6); v = S.speed;
-        S.hudT = (S.hudT || 0) - dt; if (S.hudT <= 0) { S.hudT = 0.5; drawHUD(); }
-        if (!S.restShown && S.playT > 15 * 60) { S.restShown = true; showMenu('rest'); }
-    } else S.speed = v;
-    const step = v * dt;
-    tunnelTexture.offset.y -= step / 30;
-    tunnelRings.forEach(rg => { rg.position.z += step; if (rg.position.z > PZ + 4) rg.position.z -= 200; });
-    // hız çizgileri
-    const sp01 = Math.min(1.6, Math.max(0, (v - 14) / 26)); streaks.material.opacity = 0.12 + sp01 * 0.55;
-    stData.forEach((s, i) => { s.z += v * 1.4 * dt; if (s.z > PZ + 8) s.z -= 170; _m.makeTranslation(Math.cos(s.a) * s.r, Math.sin(s.a) * s.r, s.z); _m.scale(V3(1, 1, 1 + sp01 * 3)); streaks.setMatrixAt(i, _m); });
+    marker.position.set(Math.cos(S.target) * TR, Math.sin(S.target) * TR, HZ - 0.5); marker.visible = play; marker.material.opacity = 0.35 + Math.sin(T * 6) * 0.15;
+    thrusterFlame.scale.set(1 + S.thr * 0.5, 1 + S.thr * 0.5, 0.8 + Math.random() * 0.4 + S.thr * 2.5 + blur * 3);
+    // halkalar ve çizgiler (bükülerek ve hızla uzayarak)
+    tunnelRings.forEach(rg => { rg.position.z += step; if (rg.position.z > PZ + 4) rg.position.z -= 200; bend(rg.position.z); rg.position.x = _b.x; rg.position.y = _b.y; rg.scale.z = 1 + blur * 40; rg.material.opacity = 0.72 * (1 - blur * 0.3); });
+    const sp01 = Math.min(1, Math.max(0, (v - 14) / 60)); streaks.material.opacity = 0.1 + sp01 * 0.55 + blur * 0.3;
+    const len = 2 + sp01 * 10 + blur * 70;
+    stData.forEach((s, i) => { s.z += v * 1.5 * dt; if (s.z > PZ + 8) s.z -= 175; bend(s.z); _p.set(Math.cos(s.a) * s.r + _b.x, Math.sin(s.a) * s.r + _b.y, s.z); _s.set(1, 1, len); _m.compose(_p, _qI, _s); streaks.setMatrixAt(i, _m); });
     streaks.instanceMatrix.needsUpdate = true;
     // nesneler
+    const hp = heroRoot.position;
+    const stretch = 1 + blur * 6;
     if (S.mode === 'play' || S.mode === 'menu') {
-        const hp = heroRoot.position;
         for (let i = items.length - 1; i >= 0; i--) {
-            const it = items[i]; it.mesh.position.z += step; it.mesh.rotation.z += dt * (it.type === 'star' ? 2.2 : 0.6); if (it.type === 'pod') it.mesh.children[2].rotation.y += dt * 2;
-            if (S.mode === 'play' && it.mesh.position.z - step < hp.z + it.radius && it.mesh.position.z > hp.z - it.radius && Math.hypot(it.mesh.position.x - hp.x, it.mesh.position.y - hp.y) < it.radius + 0.5) {
+            const it = items[i]; it.b.z += step; it.mesh.rotation.z += dt * (it.type === 'star' ? 2.2 : 0.6); if (it.type === 'pod') it.mesh.children[2].rotation.y += dt * 2;
+            bend(it.b.z); it.mesh.position.set(it.b.x + _b.x, it.b.y + _b.y, it.b.z); it.mesh.scale.set(1, 1, stretch);
+            if (play && !S.trans && it.b.z - step < hp.z + it.radius && it.b.z > hp.z - it.radius && Math.hypot(it.b.x - hp.x, it.b.y - hp.y) < it.radius + 0.5) {
                 if (it.type === 'star') { addStars(1); AU.star(); buzz(0.35, 30, ACT.c); burst(it.mesh.position, 10); }
-                else if (it.type === 'ring') { S.boost = 2.2; S.ringBonus += 3; addStars(3); AU.ring(); buzz(1, 250); burst(it.mesh.position, 40, true); flashT = 0.35; }
+                else if (it.type === 'ring') { S.ringBonus += 3; S.speed += 3; S.kick = 40; addStars(3); AU.ring(); buzz(1, 250); burst(it.mesh.position, 40, true); S.flash = 0.5; }
                 else { S.veh = it.v; S.shield = true; equip(); AU.pod(); buzz(0.8, 160); burst(it.mesh.position, 30, true); drawHUD(); }
-                scene.remove(it.mesh); items.splice(i, 1); continue;
+                tunnelWorld.remove(it.mesh); items.splice(i, 1); continue;
             }
-            if (it.mesh.position.z > PZ + 6) { scene.remove(it.mesh); items.splice(i, 1); }
+            if (it.b.z > PZ + 6) { tunnelWorld.remove(it.mesh); items.splice(i, 1); }
         }
         for (let i = obstacles.length - 1; i >= 0; i--) {
-            const o = obstacles[i]; o.mesh.position.z += step; o.mesh.rotation.y += dt;
-            if (S.mode === 'play' && S.hitT <= 0 && o.mesh.position.z - step < hp.z + 1.4 && o.mesh.position.z > hp.z - 1.4 && Math.hypot(o.mesh.position.x - hp.x, o.mesh.position.y - hp.y) < 1.9) {
-                S.hitT = 1; burst(o.mesh.position, 26); scene.remove(o.mesh); obstacles.splice(i, 1);
+            const o = obstacles[i]; o.b.z += step; o.mesh.rotation.y += dt; bend(o.b.z); o.mesh.position.set(o.b.x + _b.x, o.b.y + _b.y, o.b.z); o.mesh.scale.set(1, 1, stretch);
+            if (play && !S.trans && S.hitT <= 0 && o.b.z - step < hp.z + 1.4 && o.b.z > hp.z - 1.4 && Math.hypot(o.b.x - hp.x, o.b.y - hp.y) < 1.9) {
+                S.hitT = 1; burst(o.mesh.position, 26); tunnelWorld.remove(o.mesh); obstacles.splice(i, 1);
                 if (S.shield && S.veh !== 'none') { S.shield = false; shieldBubble.visible = false; AU.pop(); buzz(0.6, 100); }
-                else { S.slow = 1.6; S.ringBonus *= 0.8; AU.hit(); buzz(1, 300); if (S.tier > 1) S.tier--; drawHUD(); }
+                else { S.speed *= 0.7; S.ringBonus *= 0.8; AU.hit(); buzz(1, 300); drawHUD(); }
                 continue;
             }
-            if (o.mesh.position.z > PZ + 6) { scene.remove(o.mesh); obstacles.splice(i, 1); }
+            if (o.b.z > PZ + 6) { tunnelWorld.remove(o.mesh); obstacles.splice(i, 1); }
         }
-        farZ += step; while (farZ > -230) farZ -= spawnWave(farZ);
+        if (!S.trans || S.trans.k !== 'out') { farZ += step; while (farZ > -230) farZ -= spawnWave(farZ); }
     }
-    pool.forEach(q => { if (q.life <= 0) return; q.life -= dt * 1.4; q.m.position.addScaledVector(q.v, dt); q.m.position.z += step * 0.5; q.m.rotation.x += dt * 8; q.m.scale.setScalar(Math.max(0.01, q.life)); if (q.life <= 0) q.m.visible = false; });
-    // parlama (aşama atlayınca tünel parlar)
-    if (flashT > 0) flashT -= dt; tunnelMesh.material.color.setScalar(1 + Math.max(0, flashT) * 1.5);
+    // tünel bitişi → uzay ; uzaydan dönüş → tünel açılır
+    if (S.trans) {
+        S.trans.t += dt;
+        if (S.trans.k === 'out') { const k = Math.min(1, S.trans.t / 2.2); tunU.uAlpha.value = 1 - k; tunnelRings.forEach(rg => rg.material.opacity = 0.72 * (1 - k)); S.flash = Math.max(S.flash, k * 1.5); if (k >= 1) { S.trans = null; tunU.uAlpha.value = 1; tunnelRings.forEach(rg => rg.material.opacity = 0.72); SP.enter(); } }
+        else { const k = Math.min(1, S.trans.t / 1.5); tunU.uAlpha.value = k; if (k >= 1) S.trans = null; }
+    }
+    finish(dt);
+}
+function finish(dt) {
+    pool.forEach(q => { if (q.life <= 0) return; q.life -= dt * 1.4; q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += dt * 8; q.m.scale.setScalar(Math.max(0.01, q.life) * q.s); if (q.life <= 0) q.m.visible = false; });
     shieldBubble.rotation.y += dt;
-    if (!xr) { camera.position.set(0, 0, 0); }
+    if (!renderer.xr.isPresenting) camera.position.set(0, 0, 0);
     renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(loop);
 
-// ---- 2B ekran modu ve VR'a giriş ----
+// ---- ekran modu (deneme) ----
 function onResize() { if (renderer.xr.isPresenting) return; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
 addEventListener('resize', onResize);
 const cvEl = renderer.domElement;
 cvEl.addEventListener('pointermove', e => { MOUSE.x = e.clientX / innerWidth * 2 - 1; MOUSE.y = -(e.clientY / innerHeight) * 2 + 1; });
-cvEl.addEventListener('pointerdown', e => { AU.init(); MOUSE.x = e.clientX / innerWidth * 2 - 1; MOUSE.y = -(e.clientY / innerHeight) * 2 + 1; onSelect(pointerRay()); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && S.mode === 'play') showMenu('pause'); if (e.key === ' ' && S.mode === 'play') onSelect(pointerRay()); });
-let xrSession = null;
+cvEl.addEventListener('pointerdown', e => { AU.init(); MOUSE.x = e.clientX / innerWidth * 2 - 1; MOUSE.y = -(e.clientY / innerHeight) * 2 + 1; if (MENU.m.visible) onSelect(pointerRay()); else MOUSE.down = true; });
+addEventListener('pointerup', () => MOUSE.down = false);
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); KEYS[k === ' ' ? 'space' : k] = true; if (k === 'shift') KEYS.shift = true; if (k === 'escape' && S.mode === 'play') showMenu('pause'); if (k === 'r' && S.world === 'tunnel') KEYS._shape = true; if (k === 'u' && S.world === 'tunnel' && S.mode === 'play') S.dist = S.nextSpace + 1; });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k === ' ' ? 'space' : k] = false; if (k === 'shift') KEYS.shift = false; });
 async function enterVR() {
     AU.init();
     try {
         const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] });
-        xrSession = s; renderer.xr.setFoveation && renderer.xr.setFoveation(1);
+        renderer.xr.setFoveation && renderer.xr.setFoveation(1);
         await renderer.xr.setSession(s);
         document.getElementById('intro').style.display = 'none';
-        s.addEventListener('end', () => { xrSession = null; document.getElementById('intro').style.display = 'flex'; if (S.mode === 'play') showMenu('pause'); onResize(); });
+        s.addEventListener('end', () => { document.getElementById('intro').style.display = 'flex'; if (S.mode === 'play') showMenu('pause'); onResize(); });
     } catch (e) { document.getElementById('vrMsg').textContent = 'VR başlatılamadı: ' + e.message; }
 }
 document.getElementById('bVR').onclick = enterVR;
@@ -813,9 +1249,9 @@ document.getElementById('b2D').onclick = () => { AU.init(); document.getElementB
     const b = document.getElementById('bVR');
     if (!ok) { b.disabled = true; b.textContent = '🥽 VR gözlük bulunamadı'; document.getElementById('vrMsg').textContent = 'Bu sayfayı Meta Quest gözlüğünün tarayıcısında aç (Meta Quest Browser).'; }
 })();
-camera.fov = 70; camera.near = 0.05; camera.far = 260; camera.updateProjectionMatrix();
+camera.fov = 70; camera.near = 0.05; camera.far = 400; camera.updateProjectionMatrix();
 scene.fog = new THREE.FogExp2(0x0b0324, 0.011);
 equip(); showMenu('start');
-window.__vr = { S, startRun, showMenu, items };
+window.__vr = { S, startRun, showMenu, items, SP, KEYS };
 
 </script></body></html>
