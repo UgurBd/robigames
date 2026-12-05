@@ -1,0 +1,17 @@
+{
+  "name": "Robi VR Oyunları",
+  "short_name": "Robi VR",
+  "description": "Meta Quest için çocuk VR oyunları: Jelibon Tünel Uçuşu ve Dev Oda",
+  "start_url": "/vr/",
+  "scope": "/vr/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#140a3c",
+  "theme_color": "#140a3c",
+  "lang": "tr",
+  "icons": [
+    { "src": "/vr/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/vr/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "ovr_package_name": "com.robigames.vr"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Robi'nin Macerası",
+  "short_name": "Robi",
+  "description": "Çocuklar için oyun dünyası: Robi'nin Macerası, Blok Atölyesi, Mini Dünya, Tünel Uçuşu ve daha fazlası",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#ffe9f3",
+  "theme_color": "#ff7a2f",
+  "lang": "tr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
