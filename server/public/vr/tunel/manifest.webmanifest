@@ -1,0 +1,16 @@
+{
+  "name": "Robi Uzay Eğitimi",
+  "short_name": "Robi Uzay",
+  "description": "Çocuklar için VR uzay eğitimi: ışık hızında tüneller, gezegenler, Ay ve Mars'a iniş, uzay istasyonu, kayıp uzaylılar.",
+  "start_url": "/vr/tunel/?app=1",
+  "scope": "/vr/",
+  "display": "standalone",
+  "background_color": "#140a3c",
+  "theme_color": "#140a3c",
+  "lang": "tr",
+  "icons": [
+    { "src": "/vr/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/vr/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "ovr_package_name": "com.robigames.uzayvr"
+}

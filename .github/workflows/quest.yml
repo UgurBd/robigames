@@ -1,0 +1,46 @@
+name: Quest APK (Robi Uzay VR)
+on:
+  push:
+    branches: [main]
+    paths: ['quest/**', '.github/workflows/quest.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Meta Bubblewrap kur
+        run: npm i -g @meta-quest/bubblewrap-cli@1.24.1
+      - name: Ayarlar
+        run: |
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+      - name: Android projesini üret
+        working-directory: quest
+        run: |
+          cp ../keystore/debug.keystore android.keystore
+          jq ".appVersionCode = ${{ github.run_number }} | .appVersionName = \"1.0.${{ github.run_number }}\" | .appVersion = \"1.0.${{ github.run_number }}\"" twa-manifest.json > t.json && mv t.json twa-manifest.json
+          bubblewrap update --skipVersionUpgrade < /dev/null
+          find . -name build.gradle -exec sed -i 's/jcenter()/mavenCentral()/; s/targetSdkVersion 35/targetSdkVersion 34/' {} \;
+          grep -rn "targetSdk" app/build.gradle || true
+      - name: APK derle (imzalı)
+        working-directory: quest
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: android
+          BUBBLEWRAP_KEY_PASSWORD: android
+        run: |
+          bubblewrap build --skipPwaValidation < /dev/null
+          ls -la *.apk
+          cp app-release-signed.apk ../RobiUzayVR-Quest.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: RobiUzayVR-Quest-apk, path: RobiUzayVR-Quest.apk }
+      - name: İndirilebilir sürüm yayınla
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete quest --yes --cleanup-tag || true
+          gh release create quest RobiUzayVR-Quest.apk --title "Robi Uzay VR — Meta Quest" --notes "Meta Quest için Robi Uzay Eğitimi. Geliştirici modunda gözlüğe yükleyin (adb install veya Meta Quest Developer Hub). Derleme: ${{ github.sha }}" --prerelease

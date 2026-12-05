@@ -27,7 +27,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname === '/ping') return json({ ok: true, v: 3 });
-    if (url.pathname === '/.well-known/assetlinks.json') return json([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.robigames.robi', sha256_cert_fingerprints: [FP] } }]);
+    if (url.pathname === '/.well-known/assetlinks.json') return json(['com.robigames.robi', 'com.robigames.uzayvr'].map(p => ({ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: p, sha256_cert_fingerprints: [FP] } })));
     const om = url.pathname.match(/^\/oda\/(\d{5})$/);
     if (om) return new Response(invitePage(om[1]), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     if (url.pathname === '/create') {

@@ -15,7 +15,7 @@ button{width:100%;border:none;border-radius:999px;padding:18px;font:700 26px sys
 ul{text-align:left;color:#4a3a6a;font-weight:600;padding-left:22px;line-height:1.6;margin:10px 0}
 #vrMsg{color:#d0365b;font-weight:700;min-height:1em}
 small{color:#7a6f8f}
-</style><link rel="manifest" href="/vr/manifest.webmanifest"><meta name="theme-color" content="#140a3c"><link rel="icon" href="/vr/icon-192.png"><script>if("serviceWorker" in navigator&&location.pathname.startsWith("/vr/"))navigator.serviceWorker.register("/vr/sw.js",{scope:"/vr/"}).catch(()=>{});</script></head><body>
+</style><link rel="manifest" href="/vr/tunel/manifest.webmanifest"><meta name="theme-color" content="#140a3c"><link rel="icon" href="/vr/icon-192.png"><script>if("serviceWorker" in navigator&&location.pathname.startsWith("/vr/"))navigator.serviceWorker.register("/vr/sw.js",{scope:"/vr/"}).catch(()=>{});</script></head><body>
 <canvas id="webgl-canvas"></canvas>
 <div id="intro"><div class="card">
 <h1>Tünel Uçuşu VR: Uzay Eğitimi 🥽🪐</h1>
@@ -1604,6 +1604,8 @@ document.getElementById('b2D').onclick = () => { AU.init(); document.getElementB
 camera.fov = 70; camera.near = 0.05; camera.far = 400; camera.updateProjectionMatrix();
 scene.fog = new THREE.FogExp2(0x0b0324, 0.011);
 equip(); showMenu('start');
+// Quest uygulaması (APK) olarak açıldıysa doğrudan VR'a gir
+if (/[?&]app=1/.test(location.search)) { document.getElementById('intro').style.display = 'none'; setTimeout(() => enterVR().then(() => { if (!renderer.xr.isPresenting) document.getElementById('intro').style.display = 'flex'; }), 300); }
 window.__vr = { S, startRun, showMenu, items, SP, KEYS };
 
 </script></body></html>
