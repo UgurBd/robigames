@@ -17,6 +17,8 @@ jobs:
         run: npm i -g @meta-quest/bubblewrap-cli@1.24.1
       - name: Ayarlar
         run: |
+          [ -e "$ANDROID_HOME/bin" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          ls $ANDROID_HOME; ls $ANDROID_HOME/build-tools
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
