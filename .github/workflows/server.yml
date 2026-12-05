@@ -28,6 +28,26 @@ jobs:
           echo "SUB=$SUB" >> $GITHUB_ENV
       - name: Oyunları web'e kopyala (/oyun)
         run: mkdir -p server/public/oyun && cp -r www/* server/public/oyun/
+      - name: Harf Avı sesleri (Türkçe, Piper)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null || true
+          pip install -q piper-tts onnxruntime || true
+          mkdir -p /tmp/voice server/public/vr/harf/ses
+          for v in dfki/medium/tr_TR-dfki-medium fahrettin/medium/tr_TR-fahrettin-medium fettah/medium/tr_TR-fettah-medium; do
+            B=https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/$v
+            if curl -sfL -o /tmp/voice/tr.onnx $B.onnx && curl -sfL -o /tmp/voice/tr.onnx.json $B.onnx.json; then echo "ses modeli: $v"; break; fi
+          done
+          if ! python3 server/tts/gen.py /tmp/voice/tr.onnx server/public/vr/harf/ses; then
+            echo "Piper olmadı, espeak ile yedek sesler"
+            python3 -c "
+          import json,subprocess
+          P=json.load(open('server/tts/harf.json'))['phrases']
+          for k,t in P.items():
+              subprocess.run(['espeak-ng','-v','tr','-s','135','-p','70','-w','/tmp/x.wav',t]); subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/x.wav','-ac','1','-b:a','48k','server/public/vr/harf/ses/'+k+'.mp3'])
+          "
+          fi
+          ls server/public/vr/harf/ses | wc -l
       - name: Yayınla
         working-directory: server
         env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }

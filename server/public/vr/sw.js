@@ -1,6 +1,6 @@
 // Çevrimdışı önbellek: önce önbellekten aç, arkada güncelle
-const C = "robi-vr-v1";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["/vr/","/vr/tunel/","/vr/oda/","/vr/manifest.webmanifest","/vr/icon-192.png"]).catch(() => {}))); });
+const C = "robi-vr-v2";
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["/vr/","/vr/tunel/","/vr/oda/","/vr/harf/","/vr/manifest.webmanifest","/vr/icon-192.png"]).catch(() => {}))); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("robi-vr") && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);

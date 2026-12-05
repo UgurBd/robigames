@@ -3,3 +3,4 @@ android/
 *.apk
 .DS_Store
 server/public/oyun/
+server/public/vr/harf/ses/
