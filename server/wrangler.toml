@@ -21,3 +21,6 @@ new_sqlite_classes = ["Room"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Lobby", "Presence"]
+
+[assets]
+directory = "./public"
