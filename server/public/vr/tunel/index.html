@@ -829,7 +829,7 @@ function drawHUD() {
     g.fillStyle = '#ffe066'; g.font = 'bold 58px system-ui'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(`⭐ ${S.stars}`, 36, 82);
     g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = 'bold 42px system-ui';
     if (S.world === 'space') g.fillText(SP.hudText(), 862, 82);
-    else g.fillText(`${SHAPES[S.shape]} · ${Math.round(S.speed * 3.6)} km/s`, 862, 82);
+    else { g.fillText(`${SHAPES[S.shape]} · ${Math.round(S.speed * 3.6)} km/s`, 862, 66); g.fillStyle = 'rgba(255,255,255,0.18)'; rr(g, 300, 112, 562, 20, 10); g.fill(); g.fillStyle = '#ffbe0b'; rr(g, 300, 112, Math.max(20, 562 * (S.prog || 0)), 20, 10); g.fill(); g.font = 'bold 24px system-ui'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('🌌', 262, 122); }
     HUD.tex.needsUpdate = true;
 }
 function panelHit(P, r) { if (!P.m.visible) return null; ray.set(r.o, r.d); const h = ray.intersectObject(P.m)[0]; if (!h) return null; const u = h.uv.x * P.cv.width, v = (1 - h.uv.y) * P.cv.height; const i = P.btns.findIndex(b => u > b.x && u < b.x + b.w && v > b.y && v < b.y + b.h + 10); return { i, p: h.point }; }
@@ -864,7 +864,7 @@ function spawnWave(z) {
 }
 function resetTrack() { items.forEach(i => tunnelWorld.remove(i.mesh)); obstacles.forEach(o => tunnelWorld.remove(o.mesh)); items.length = obstacles.length = 0; farZ = -30; wave = 0; while (farZ > -230) farZ -= spawnWave(farZ); }
 function startRun() {
-    resetTrack(); Object.assign(S, { mode: 'play', world: 'tunnel', ringBonus: 0, stars: 0, tier: 1, speed: 12, shield: S.veh !== 'none', dist: 0, nextSpace: 2600, trans: null });
+    resetTrack(); Object.assign(S, { mode: 'play', world: 'tunnel', ringBonus: 0, stars: 0, tier: 1, speed: 12, shield: S.veh !== 'none', dist: 0, nextSpace: 1800, trans: null, tunT: 0, prog: 0, saidGate: false, dist0: 0 });
     SP.leave(true); equip(); MENU.m.visible = false; HUD.m.visible = true; drawHUD(); AU.tier(); buzz(0.6, 150);
     if (!localStorage.getItem('vr_tip2')) { localStorage.setItem('vr_tip2', 1); say('gaz'); }
 }
@@ -990,7 +990,7 @@ const SP = (() => {
         if (c) { const tip = c.userData.wand.userData.tip; tip.scale.setScalar(2.2); setTimeout(() => tip.scale.setScalar(1), 60); }
     }
     // ---- durum ----
-    const ST = { on: false, vel: V3(), mission: null, missionDone: false, t: 0, meteorT: 12, fireHeld: 0, prevFire: false, snap: true, holeHint: false, labelsT: 0, sayCd: 0 };
+    const ST = { yawRate: 0, on: false, vel: V3(), mission: null, missionDone: false, t: 0, meteorT: 12, fireHeld: 0, prevFire: false, snap: true, holeHint: false, labelsT: 0, sayCd: 0 };
     const arrow = new THREE.Group(); { const c = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 16), new THREE.MeshBasicMaterial({ color: 0xffe066 })); c.rotation.x = Math.PI / 2; arrow.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.008, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffe066 })); arrow.add(r); }
     arrow.position.set(0, -0.32, -0.9); rig.add(arrow); arrow.visible = false;
     const vign = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false })); m.position.z = -0.12; m.renderOrder = 98; camera.add(m); return m; })();
@@ -1019,6 +1019,7 @@ const SP = (() => {
         bolts.forEach(b => { b.life = 0; b.m.visible = false; });
     }
     function hudText() { const t = target(); if (!t) return ''; const d = Math.max(0, t.pos.distanceTo(rig.position) - t.r); return `${ST.missionDone ? '🌀' : '🎯'} ${t.name} · ${Math.round(d)} m`; }
+    function cam0() { return V3().setFromMatrixPosition(camera.matrixWorld); } // başın etrafında dön (baş yerinde kalır)
     function input(dt) {
         const L = byHand('left'), R = byHand('right'); const gl = L && L.userData.src.gamepad, gr = R && R.userData.src.gamepad;
         const head = camRay(); const fw = head.d.clone(); const right = V3().crossVectors(fw, V3(0, 1, 0)).normalize();
@@ -1029,12 +1030,16 @@ const SP = (() => {
         // sol tetik: gösterilen yöne oransal uçuş (az bas = yavaş, çok bas = çok hızlı)
         const lt = gl ? (gl.buttons[0] && gl.buttons[0].value) || 0 : (KEYS.shift ? 1 : 0);
         if (lt > 0.03) { const d = L ? rayOf(L).d : fw; want.addScaledVector(d, 20 + Math.pow(lt, 2) * 520); }
-        // sağ çubuk: dön ve yüksel/alçal
-        const rx = gr ? gr.axes[2] || 0 : (KEYS.q ? -1 : KEYS.e ? 1 : 0), ry = gr ? gr.axes[3] || 0 : 0;
-        if (Math.abs(rx) > 0.7 && ST.snap) { ST.snap = false; rig.rotation.y -= Math.sign(rx) * Math.PI / 6; vign.material.opacity = 0.8; }
-        if (Math.abs(rx) < 0.3) ST.snap = true;
-        if (Math.abs(ry) > 0.2) want.y += -ry * 30;
-        ST.vel.lerp(want, Math.min(1, dt * (lt > 0.03 ? 2.2 : 1.4)));
+        // sağ çubuk: YUMUŞAK dönüş (az it = yavaş ve hassas, tam it = hızlı) + yüksel/alçal
+        const rx = gr ? gr.axes[2] || 0 : (KEYS.q ? -1 : KEYS.e ? 1 : 0), ry = gr ? gr.axes[3] || 0 : (KEYS.r ? -1 : KEYS.f2 ? 1 : 0);
+        const cx = Math.abs(rx) < 0.08 ? 0 : Math.sign(rx) * Math.pow((Math.abs(rx) - 0.08) / 0.92, 2.2); // ölü bölge + üstel eğri
+        ST.yawRate += (-cx * 2.1 - ST.yawRate) * Math.min(1, dt * 8); // en fazla ~120°/sn, ataletli
+        if (Math.abs(ST.yawRate) > 0.0005) { const pv = cam0(); rig.position.sub(pv); rig.position.applyAxisAngle(V3(0, 1, 0), ST.yawRate * dt); rig.position.add(pv); rig.rotation.y += ST.yawRate * dt; }
+        const cy = Math.abs(ry) < 0.1 ? 0 : Math.sign(ry) * Math.pow((Math.abs(ry) - 0.1) / 0.9, 1.6);
+        want.y += -cy * 45;
+        // sol yan tetik: art yakıcı (x2.5)
+        const boost = gl && gl.buttons[1] && gl.buttons[1].pressed ? 2.5 : 1; want.multiplyScalar(boost);
+        ST.vel.lerp(want, Math.min(1, dt * (lt > 0.03 ? 2.6 : 1.6)));
         rig.position.addScaledVector(ST.vel, dt);
         // sağ tetik: lazer — tek bas = tek atış, basılı tut = çok hızlı seri ateş
         const rt = gr ? (gr.buttons[0] && gr.buttons[0].value) || 0 : (KEYS.f || MOUSE.down ? 1 : 0), fire = rt > 0.35;
@@ -1046,7 +1051,7 @@ const SP = (() => {
         if (!ST.on) return;
         ST.t += dt; ST.sayCd -= dt;
         if (S.mode === 'play') input(dt);
-        const sp = ST.vel.length(); vign.material.opacity = Math.max(vign.material.opacity * 0.9, clamp((sp - 60) / 300, 0, 0.42));
+        const sp = ST.vel.length(); vign.material.opacity = Math.max(vign.material.opacity * 0.9, clamp((sp - 80) / 400, 0, 0.35), Math.min(0.3, Math.abs(ST.yawRate) * 0.18));
         AU.engSet(sp * 0.6, S.mode === 'play');
         // gezegen dönüşleri ve yörüngeler
         sunM.rotation.y += dt * 0.02; sunGlows[0].material.opacity = 0.8 + Math.sin(T * 2) * 0.1;
@@ -1100,7 +1105,7 @@ const SP = (() => {
     function exitToTunnel() {
         say('giris', true); AU.warp(); buzz(1, 600); S.flash = 1.4;
         leave(); S.hue = (S.hue + 1) % TINTS.length; tunU.uTint.value.setRGB(...TINTS[S.hue]);
-        S.trans = { k: 'in', t: 0 }; S.nextSpace = S.dist + 2600 + S.visits * 600; S.visits++; S.speed = Math.max(S.speed, 40);
+        S.trans = { k: 'in', t: 0 }; S.nextSpace = S.dist + 1800 + S.visits * 300; S.tunT = 0; S.prog = 0; S.saidGate = false; S.dist0 = S.dist; S.visits++; S.speed = Math.max(S.speed, 40);
         resetTrack(); drawHUD();
     }
     return { enter, leave, tick, hudText, get on() { return ST.on; }, ST, space, bodies };
@@ -1152,8 +1157,10 @@ function loop() {
         // jelibonu çevirme: işaretçi + sağ çubuk
         if (Math.abs(r.d.z) > 0.05) { const t = (HZ - r.o.z) / r.d.z; if (t > 0) { const x = r.o.x + r.d.x * t, y = r.o.y + r.d.y * t; if (Math.hypot(x, y) > 0.6) S.target = Math.atan2(y, x); if (ACT.c && xr) { const p = V3(Math.cos(S.target) * TR, Math.sin(S.target) * TR, HZ); ACT.c.userData.wand.userData.line.scale.z = Math.min(30, p.distanceTo(r.o)); } } }
         if (P.gr && Math.abs(P.gr.axes[2] || 0) > 0.25) S.target -= P.gr.axes[2] * dt * 3.2;
-        S.dist += S.speed * dt;
-        if (S.dist > S.nextSpace && !S.trans) { S.trans = { k: 'out', t: 0 }; AU.warp(); say('uzaya', true); }
+        S.dist += S.speed * dt; S.tunT = (S.tunT || 0) + dt;
+        S.prog = Math.min(1, Math.max((S.dist - (S.dist0 || 0)) / (S.nextSpace - (S.dist0 || 0)), S.tunT / 75)); // mesafe ya da en geç 75 sn
+        if (S.prog > 0.85 && !S.saidGate) { S.saidGate = true; showInfo(['🌌 UZAY KAPISI YAKLAŞIYOR!'], 3, '#ffbe0b'); }
+        if (S.prog >= 1 && !S.trans) { S.trans = { k: 'out', t: 0 }; AU.warp(); say('uzaya', true); }
     }
     AU.engSet(S.speed, play);
     const v = play ? S.speed + S.kick : 3, step = v * dt;
@@ -1200,7 +1207,7 @@ function loop() {
             if (play && !S.trans && S.hitT <= 0 && o.b.z - step < hp.z + 1.4 && o.b.z > hp.z - 1.4 && Math.hypot(o.b.x - hp.x, o.b.y - hp.y) < 1.9) {
                 S.hitT = 1; burst(o.mesh.position, 26); tunnelWorld.remove(o.mesh); obstacles.splice(i, 1);
                 if (S.shield && S.veh !== 'none') { S.shield = false; shieldBubble.visible = false; AU.pop(); buzz(0.6, 100); }
-                else { S.speed *= 0.7; S.ringBonus *= 0.8; AU.hit(); buzz(1, 300); drawHUD(); }
+                else { S.speed *= 0.93; S.ringBonus *= 0.97; AU.hit(); buzz(1, 300); drawHUD(); } // hafif yavaşlama
                 continue;
             }
             if (o.b.z > PZ + 6) { tunnelWorld.remove(o.mesh); obstacles.splice(i, 1); }
@@ -1230,7 +1237,7 @@ const cvEl = renderer.domElement;
 cvEl.addEventListener('pointermove', e => { MOUSE.x = e.clientX / innerWidth * 2 - 1; MOUSE.y = -(e.clientY / innerHeight) * 2 + 1; });
 cvEl.addEventListener('pointerdown', e => { AU.init(); MOUSE.x = e.clientX / innerWidth * 2 - 1; MOUSE.y = -(e.clientY / innerHeight) * 2 + 1; if (MENU.m.visible) onSelect(pointerRay()); else MOUSE.down = true; });
 addEventListener('pointerup', () => MOUSE.down = false);
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); KEYS[k === ' ' ? 'space' : k] = true; if (k === 'shift') KEYS.shift = true; if (k === 'escape' && S.mode === 'play') showMenu('pause'); if (k === 'r' && S.world === 'tunnel') KEYS._shape = true; if (k === 'u' && S.world === 'tunnel' && S.mode === 'play') S.dist = S.nextSpace + 1; });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); KEYS[k === ' ' ? 'space' : k] = true; if (k === 'shift') KEYS.shift = true; if (k === 'escape' && S.mode === 'play') showMenu('pause'); if (k === 'r' && S.world === 'tunnel') KEYS._shape = true; if (k === 'u' && S.world === 'tunnel' && S.mode === 'play') S.tunT = 999; });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k === ' ' ? 'space' : k] = false; if (k === 'shift') KEYS.shift = false; });
 async function enterVR() {
     AU.init();
