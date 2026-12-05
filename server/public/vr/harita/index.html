@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Uzay Haritası — Yol Gösterici</title>
+<link rel="manifest" href="/vr/manifest.webmanifest"><meta name="theme-color" content="#140a3c"><link rel="icon" href="/vr/icon-192.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05030f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+#map{position:fixed;inset:0;width:100%;height:100%}
+#join{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2a1060,#05030f);z-index:5;padding:16px}
+.card{background:#fff;color:#2b2340;border-radius:30px;padding:22px;max-width:420px;width:100%;text-align:center;border:6px solid #00e5ff;box-shadow:0 10px 0 #0090a8}
+h1{margin:0 0 6px;font-size:30px}p{font-weight:600;color:#4a3a6a}
+#code{font:800 40px system-ui;letter-spacing:10px;text-align:center;width:100%;box-sizing:border-box;border:4px solid #c9d3f0;border-radius:18px;padding:10px;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{font:800 28px system-ui;padding:14px;border:none;border-radius:16px;background:#eef2ff;color:#2b2340}
+#go{width:100%;margin-top:12px;border:none;border-radius:999px;padding:16px;font:800 24px system-ui;color:#fff;background:linear-gradient(180deg,#6ef08c,#22b04b);box-shadow:0 6px 0 #158a37}
+#top{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(20,10,50,.85);border:2px solid #00e5ff;border-radius:999px;padding:8px 14px;font-weight:800}
+#msgs{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#msgs button{font:800 18px system-ui;padding:12px 14px;border:none;border-radius:16px;background:#00a3c4;color:#fff;box-shadow:0 4px 0 #007a93}
+#zoom{position:fixed;right:10px;top:70px;display:flex;flex-direction:column;gap:8px}#zoom button{width:54px;height:54px;font:800 28px system-ui;border:none;border-radius:14px;background:#2a1a60;color:#fff}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:64px;background:rgba(0,229,255,.18);border:2px solid #00e5ff;border-radius:14px;padding:6px 12px;font-weight:700;font-size:14px}
+</style></head><body>
+<canvas id="map"></canvas>
+<div id="top"><span class="pill" id="pStat">Bağlanıyor…</span><span class="pill" id="pTgt"></span></div>
+<div id="hint">👆 Haritaya dokun: arkadaşına orayı işaretle</div>
+<div id="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zc">🎯</button></div>
+<div id="msgs">
+<button data-k="sol">⬅️ Sola</button><button data-k="sag">➡️ Sağa</button><button data-k="yukari">⬆️ Yukarı</button><button data-k="asagi">⬇️ Aşağı</button><button data-k="ates">🔫 Ateş!</button><button data-k="dur">✋ Yavaşla</button><button data-k="solucan">🌀 Solucan</button><button data-k="harika">🌟 Harika!</button>
+</div>
+<div id="join"><div class="card">
+<h1>🗺️ Uzay Haritası</h1>
+<p>Gözlükteki arkadaşın pilot, sen yol göstericisin! Gözlükte duraklat → "👫 Tablet haritası" deyince çıkan kodu yaz.</p>
+<input id="code" inputmode="numeric" maxlength="5" placeholder="•••••">
+<div class="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button><button>0</button><button>✓</button></div>
+<button id="go">🚀 BAĞLAN</button>
+<p id="err" style="color:#d0365b"></p>
+</div></div>
+<script>
+const SERVER = window.ROBI_SERVER || (location.origin.includes('workers.dev') ? location.origin : 'https://robi-oda.robigames.workers.dev');
+const $ = id => document.getElementById(id), cv = $('map'), g = cv.getContext('2d');
+const ST = { s: null, b: [], view: { x: 0, z: 0, k: 0.45 }, follow: true, pings: [] };
+const COL = { 'GÜNEŞ': '#ffbe0b', 'MERKÜR': '#b9b3ab', 'VENÜS': '#f2d38a', 'DÜNYA': '#5aa9ff', 'AY': '#e0e0ea', 'MARS': '#ff7a4a', 'JÜPİTER': '#e8c49a', 'SATÜRN': '#f2dca0', 'URANÜS': '#8fe8ef', 'NEPTÜN': '#5a8cff' };
+function rs() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; } addEventListener('resize', rs); rs();
+document.querySelectorAll('.pad button').forEach(b => b.onclick = () => { const c = $('code'); if (b.textContent === '⌫') c.value = c.value.slice(0, -1); else if (b.textContent === '✓') connect(); else if (c.value.length < 5) c.value += b.textContent; });
+$('go').onclick = connect;
+let ws = null;
+async function connect() {
+  const code = $('code').value.trim(); if (!/^\d{5}$/.test(code)) { $('err').textContent = '5 haneli kodu yaz'; return; }
+  const pid = localStorage.getItem('map_pid') || (localStorage.setItem('map_pid', Math.random().toString(36).slice(2)), localStorage.getItem('map_pid'));
+  ws = new WebSocket(SERVER.replace(/^http/, 'ws') + `/ws?code=${code}&ch=uzay&name=${encodeURIComponent('Harita')}&av=${encodeURIComponent('🗺️')}&pid=${pid}`);
+  ws.onopen = () => { $('join').style.display = 'none'; $('pStat').textContent = '👫 Bağlandı'; };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } const d = m.m; if (!d) { if (m.t === 'denied') $('err').textContent = 'Oda izin vermedi'; return; } if (d.t === 'st') { ST.s = d; } else if (d.t === 'bd') ST.b = d.b; };
+  ws.onclose = () => { $('pStat').textContent = '⚠️ Bağlantı koptu'; setTimeout(() => { if ($('join').style.display === 'none') connect(); }, 2000); };
+  ws.onerror = () => { $('err').textContent = 'Bağlanamadı, kodu kontrol et'; };
+}
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+document.querySelectorAll('#msgs button').forEach(b => b.onclick = () => { send({ t: 'msg', k: b.dataset.k }); b.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], 250); });
+$('zi').onclick = () => ST.view.k *= 1.5; $('zo').onclick = () => ST.view.k /= 1.5; $('zc').onclick = () => ST.follow = true;
+// dokun = işaret, sürükle = kaydır
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vx: ST.view.x, vz: ST.view.z, moved: false }; });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 10) { drag.moved = true; ST.follow = false; } if (drag.moved) { ST.view.x = drag.vx - dx / ST.view.k; ST.view.z = drag.vz - dy / ST.view.k; } });
+cv.addEventListener('pointerup', e => { if (drag && !drag.moved) { const w = toWorld(e.clientX, e.clientY); send({ t: 'ping', x: Math.round(w.x), z: Math.round(w.z) }); ST.pings.push({ x: w.x, z: w.z, t: 1 }); } drag = null; });
+cv.addEventListener('wheel', e => { ST.view.k *= e.deltaY < 0 ? 1.15 : 0.87; });
+const toScr = (x, z) => [innerWidth / 2 + (x - ST.view.x) * ST.view.k, innerHeight / 2 + (z - ST.view.z) * ST.view.k];
+const toWorld = (sx, sy) => ({ x: ST.view.x + (sx - innerWidth / 2) / ST.view.k, z: ST.view.z + (sy - innerHeight / 2) / ST.view.k });
+const stars = Array.from({ length: 300 }, () => [Math.random(), Math.random(), Math.random() * 1.5]);
+function draw(t) {
+  requestAnimationFrame(draw); const dpr = devicePixelRatio; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#05030f'; g.fillRect(0, 0, innerWidth, innerHeight);
+  stars.forEach(([x, y, s]) => { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x * innerWidth, y * innerHeight, s, s); });
+  const s = ST.s; if (s && ST.follow) { ST.view.x += (s.x - ST.view.x) * 0.1; ST.view.z += (s.z - ST.view.z) * 0.1; }
+  // yörüngeler
+  g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; const [ox, oz] = toScr(0, 0);
+  ST.b.forEach(b => { if (b[0] === 'GÜNEŞ' || b[0] === 'AY') return; const r = Math.hypot(b[1], b[2]) * ST.view.k; g.beginPath(); g.arc(ox, oz, r, 0, 7); g.stroke(); });
+  g.strokeStyle = 'rgba(200,170,120,0.35)'; g.lineWidth = Math.max(2, 60 * ST.view.k); g.beginPath(); g.arc(ox, oz, 435 * ST.view.k, 0, 7); g.stroke();
+  ST.b.forEach(([n, x, z, r]) => { const [px, py] = toScr(x, z), rr = Math.max(5, r * ST.view.k); g.fillStyle = COL[n] || '#fff'; g.beginPath(); g.arc(px, py, rr, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 14px system-ui'; g.textAlign = 'center'; g.fillText(n, px, py - rr - 6); });
+  if (s) {
+    const mark = (p, txt, col, r = 9) => { if (!p) return; const [px, py] = toScr(p[0], p[1]); g.fillStyle = col; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); if (txt) { g.font = '18px system-ui'; g.textAlign = 'center'; g.fillText(txt, px, py - r - 4); } };
+    (s.m || []).forEach(p => mark(p, '', '#a07050', 3));
+    (s.h || []).forEach(p => { mark(p, '🌀', `rgba(255,140,255,${0.6 + 0.4 * Math.sin(t / 200)})`, 10); });
+    (s.a || []).forEach(p => mark(p, p[2] ? '' : '👽', '#7dff4a', 7));
+    mark(s.st, '🛰️', '#ffffff', 6); mark(s.rg, '🏁', '#2bf3ff', 7);
+    if (s.tp) { const [px, py] = toScr(s.tp[0], s.tp[1]); g.strokeStyle = '#ffe066'; g.lineWidth = 3; g.setLineDash([8, 8]); const [sx, sy] = toScr(s.x, s.z); g.beginPath(); g.moveTo(sx, sy); g.lineTo(px, py); g.stroke(); g.setLineDash([]); }
+    const [sx, sy] = toScr(s.x, s.z); g.save(); g.translate(sx, sy); g.rotate(-s.yaw); g.fillStyle = '#ffe066'; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.restore();
+    $('pStat').textContent = `⭐ ${s.stars} · ${s.rank}${s.land ? ' · 🛬 ' + s.land : ''}${s.w === 'tunnel' ? ' · 🌈 tünelde' : ''}`; $('pTgt').textContent = s.tgt ? '🎯 ' + s.tgt : '';
+  }
+  ST.pings = ST.pings.filter(p => (p.t -= 0.01) > 0); ST.pings.forEach(p => { const [px, py] = toScr(p.x, p.z); g.strokeStyle = `rgba(0,255,255,${p.t})`; g.lineWidth = 4; g.beginPath(); g.arc(px, py, (1 - p.t) * 60 + 8, 0, 7); g.stroke(); });
+}
+requestAnimationFrame(draw);
+</script></body></html>
