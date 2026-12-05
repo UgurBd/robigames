@@ -63,5 +63,8 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest RobininMacerasi.apk \
             --title "Robi'nin Macerası — son sürüm" \
-            --notes "Otomatik derlendi: ${{ github.sha }}. Telefonda RobininMacerasi.apk dosyasına dokunup indirin ve kurun." \
+            --notes "Otomatik derlendi: ${{ github.sha }}. Telefonda RobininMacerasi.apk dosyasına dokunup indirin ve kurun.
+
+🥽 **Meta Quest VR uygulaması (Robi Uzay):** https://github.com/UgurBd/robigames/releases/download/quest/RobiUzayVR-Quest.apk
+🌐 **VR oyunları (tarayıcıdan):** https://robi-oda.robigames.workers.dev/vr/" \
             --latest

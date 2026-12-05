@@ -48,4 +48,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete quest --yes --cleanup-tag || true
-          gh release create quest RobiUzayVR-Quest.apk --title "Robi Uzay VR — Meta Quest" --notes "Meta Quest için Robi Uzay Eğitimi. Geliştirici modunda gözlüğe yükleyin (adb install veya Meta Quest Developer Hub). Derleme: ${{ github.sha }}" --prerelease
+          gh release create quest RobiUzayVR-Quest.apk --title "Robi Uzay VR — Meta Quest" --notes "Meta Quest için Robi Uzay Eğitimi. Geliştirici modunda gözlüğe yükleyin (adb install veya Meta Quest Developer Hub). Derleme: ${{ github.sha }}" --latest=false

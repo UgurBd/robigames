@@ -1,3 +1,9 @@
+## 📥 İndir
+- 📱 **Android (telefon/tablet):** https://github.com/UgurBd/robigames/releases/latest/download/RobininMacerasi.apk
+- 🥽 **Meta Quest VR uygulaması (Robi Uzay):** https://github.com/UgurBd/robigames/releases/download/quest/RobiUzayVR-Quest.apk
+- 🌐 **VR oyunları tarayıcıdan (Quest Browser):** https://robi-oda.robigames.workers.dev/vr/
+- 🗺️ **Tablet uzay haritası:** https://robi-oda.robigames.workers.dev/vr/harita/
+
 # Robi'nin Macerası 🤖
 
 Minik insansı robot Robi'nin 3D macera oyunu. Eğitim Bahçesi, Büyülü Orman ve Dev Oda dünyaları; ateş, su, uçuş ve avcı kostümleri.
