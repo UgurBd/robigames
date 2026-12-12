@@ -1,0 +1,296 @@
+{
+"phrases": {
+"r_kirmizi": "Kırmızı!",
+"r_turuncu": "Turuncu!",
+"r_sari": "Sarı!",
+"r_yesil": "Yeşil!",
+"r_acikmavi": "Açık mavi!",
+"r_mavi": "Mavi!",
+"r_mor": "Mor!",
+"r_pembe": "Pembe!",
+"r_kahve": "Kahverengi!",
+"r_siyah": "Siyah!",
+"r_beyaz": "Beyaz!",
+"r_gri": "Gri!",
+"r_gokkusagi": "Gökkuşağı!",
+"o_otobus": "Otobüs! Hadi boyayalım!",
+"o_araba": "Araba! Hadi boyayalım!",
+"o_fil": "Fil! Hadi boyayalım!",
+"o_kedi": "Kedi! Hadi boyayalım!",
+"o_ayi": "Ayıcık! Hadi boyayalım!",
+"o_balik": "Balık! Hadi boyayalım!",
+"o_elma": "Elma! Hadi boyayalım!",
+"o_pasta": "Pasta! Hadi boyayalım!",
+"o_dondurma": "Külah dondurma! Hadi boyayalım!",
+"o_cubuk": "Çubuk dondurma! Hadi boyayalım!",
+"o_dag": "Dağlar! Hadi boyayalım!",
+"o_agac": "Ağaç! Hadi boyayalım!",
+"o_orman": "Orman! Hadi boyayalım!",
+"hosgeldin": "Robi boya atölyesine hoş geldin! Ne boyamak istersin? Birini seç!",
+"dokun": "Fırçanın ucunu dokundurarak boya. Uzaktan boyamak için tetiğe bas!",
+"palet": "Sol elindeki paletten ya da boya masasındaki kovalardan renk seç.",
+"cevir": "Etrafında yürüyerek her yerini boyayabilirsin. Sağ çubukla da çevirebilirsin.",
+"mr": "Odanda boyuyoruz! Etrafında yürü, üstünü ve yanlarını boya.",
+"t_firca": "Fırça!",
+"t_dolgu": "Boya kovası! Bir yere dokun, hepsi boyansın.",
+"t_damga": "Damga! Yıldız bas!",
+"t_silgi": "Silgi!",
+"t_geri": "Geri aldım.",
+"t_kucuk": "İnce fırça.",
+"t_orta": "Orta fırça.",
+"t_buyuk": "Kalın fırça.",
+"iki": "İki boyutlu boyama sayfası! Kağıdın üstüne boya. Bitince üç boyut düğmesine bas.",
+"uc": "Sihirli dönüşüm! Resmin üç boyutlu oldu!",
+"aferin1": "Çok güzel boyuyorsun!",
+"aferin2": "Harika renkler!",
+"aferin3": "Süpersin, ressam!",
+"aferin4": "Bu çok yaratıcı!",
+"bitti": "Harika! Neredeyse hepsini boyadın! Canlandır düğmesine bas, bakalım ne olacak!",
+"canlan": "Hadi canlansın!",
+"bravo": "Bravo! Tam istediğim renk! Bir yıldız kazandın!",
+"yeni": "Yepyeni beyaz bir sayfa!",
+"getir": "Önüne getirdim.",
+"mola": "Mola zamanı! Gözlüğü çıkar, biraz dinlen.",
+"s_otobus_teker": "Otobüsün tekerleklerini siyaha boyar mısın?",
+"s_otobus_govde": "Otobüsün gövdesini sarıya boyayalım mı?",
+"s_otobus_cati": "Otobüsün çatısını beyaza boyar mısın?",
+"s_araba_govde": "Arabayı kırmızıya boyar mısın?",
+"s_araba_teker": "Tekerlekleri siyaha boyayalım!",
+"s_fil_govde": "Fili griye boyar mısın?",
+"s_kedi_govde": "Kediyi turuncuya boyar mısın?",
+"s_ayi_govde": "Ayıcığı kahverengiye boyar mısın?",
+"s_balik_govde": "Balığı maviye boyar mısın?",
+"s_elma_govde": "Elmayı kırmızıya boyar mısın?",
+"s_elma_yaprak": "Yaprağı yeşile boyar mısın?",
+"s_pasta_mum": "Mumları sarıya boyar mısın?",
+"s_dondurma_kulah": "Külahı kahverengiye boyar mısın?",
+"s_dondurma_top1": "En alttaki topu pembeye boyar mısın?",
+"s_cubuk_govde": "Dondurmayı mora boyar mısın?",
+"s_dag_kar": "Dağın tepesindeki karı beyaza boya!",
+"s_dag_dag": "Dağı kahverengiye boyar mısın?",
+"s_agac_yaprak": "Ağacın yapraklarını yeşile boya!",
+"s_agac_govde": "Ağacın gövdesini kahverengiye boyar mısın?",
+"s_orman_cimen": "Çimenleri yeşile boyar mısın?",
+"s_orman_gol": "Gölü maviye boyar mısın?"
+},
+"colors": [
+[
+"kirmizi",
+"Kırmızı"
+],
+[
+"turuncu",
+"Turuncu"
+],
+[
+"sari",
+"Sarı"
+],
+[
+"yesil",
+"Yeşil"
+],
+[
+"acikmavi",
+"Açık mavi"
+],
+[
+"mavi",
+"Mavi"
+],
+[
+"mor",
+"Mor"
+],
+[
+"pembe",
+"Pembe"
+],
+[
+"kahve",
+"Kahverengi"
+],
+[
+"siyah",
+"Siyah"
+],
+[
+"beyaz",
+"Beyaz"
+],
+[
+"gri",
+"Gri"
+],
+[
+"gokkusagi",
+"Gökkuşağı"
+]
+],
+"objects": [
+[
+"otobus",
+"Otobüs"
+],
+[
+"araba",
+"Araba"
+],
+[
+"fil",
+"Fil"
+],
+[
+"kedi",
+"Kedi"
+],
+[
+"ayi",
+"Ayıcık"
+],
+[
+"balik",
+"Balık"
+],
+[
+"elma",
+"Elma"
+],
+[
+"pasta",
+"Pasta"
+],
+[
+"dondurma",
+"Külah dondurma"
+],
+[
+"cubuk",
+"Çubuk dondurma"
+],
+[
+"dag",
+"Dağlar"
+],
+[
+"agac",
+"Ağaç"
+],
+[
+"orman",
+"Orman"
+]
+],
+"sug": {
+"otobus": [
+[
+"teker",
+"siyah"
+],
+[
+"govde",
+"sari"
+],
+[
+"cati",
+"beyaz"
+]
+],
+"araba": [
+[
+"govde",
+"kirmizi"
+],
+[
+"teker",
+"siyah"
+]
+],
+"fil": [
+[
+"govde",
+"gri"
+]
+],
+"kedi": [
+[
+"govde",
+"turuncu"
+]
+],
+"ayi": [
+[
+"govde",
+"kahve"
+]
+],
+"balik": [
+[
+"govde",
+"mavi"
+]
+],
+"elma": [
+[
+"govde",
+"kirmizi"
+],
+[
+"yaprak",
+"yesil"
+]
+],
+"pasta": [
+[
+"mum",
+"sari"
+]
+],
+"dondurma": [
+[
+"kulah",
+"kahve"
+],
+[
+"top1",
+"pembe"
+]
+],
+"cubuk": [
+[
+"govde",
+"mor"
+]
+],
+"dag": [
+[
+"kar",
+"beyaz"
+],
+[
+"dag",
+"kahve"
+]
+],
+"agac": [
+[
+"yaprak",
+"yesil"
+],
+[
+"govde",
+"kahve"
+]
+],
+"orman": [
+[
+"cimen",
+"yesil"
+],
+[
+"gol",
+"mavi"
+]
+]
+}
+}
