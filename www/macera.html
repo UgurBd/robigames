@@ -186,6 +186,8 @@ body.iAmEbe::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .jss{font:800 15px inherit;border:3px solid var(--ink);border-radius:12px;background:#fff;margin:2px;padding:2px 8px}.jss.on{background:#ffd166}
 #tutHand{position:fixed;z-index:12;font-size:44px;display:none;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));transform:rotate(180deg)}
 .screen .box #start{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,#6ef08c,#22b04b);font-size:22px;animation:goPulse 1.3s ease-in-out infinite}@keyframes goPulse{50%{transform:scale(1.035)}}
+body.clean #hud,body.clean #missions,body.clean #guide,body.clean #gHand,body.clean #toast,body.clean #ad,body.clean #altWrap,body.clean #netBar,body.clean #bossBar,body.clean #photoBtn,body.clean #wardBtn,body.clean #shopBtn,body.clean #stickerPop,body.clean #robiAd{display:none!important}
+#cleanBtn{font-size:20px}body.clean #cleanBtn{opacity:.55}
 </style>
 </head>
 <body>
@@ -197,7 +199,7 @@ body.iAmEbe::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
   <div class="row"><span class="pill glass lv">⭐ <span id="lvl">1</span><span class="xp"><i id="xpbar"></i></span></span><span id="orbs"></span></div>
 </div>
 <div id="missions" class="glass"></div>
-<div id="topR"><div class="tb glass" id="photoBtn">📷</div><div class="tb glass" id="wardBtn">👕<span id="suitBadge">🤖</span></div><div class="tb glass" id="shopBtn">🛒</div><div class="tb glass" id="pauseBtn">⏸</div></div>
+<div id="topR"><div class="tb glass" id="photoBtn">📷</div><div class="tb glass" id="wardBtn">👕<span id="suitBadge">🤖</span></div><div class="tb glass" id="shopBtn">🛒</div><div class="tb glass" id="cleanBtn" title="Ekran yazılarını aç/kapat">👁️</div><div class="tb glass" id="pauseBtn">⏸</div></div>
 <div id="ad" class="glass">REKLAM ALANI</div>
 <div id="toast" class="glass"></div>
 <div id="btns">
@@ -2849,5 +2851,11 @@ requestAnimationFrame(frame);
 window.__game = { tutStart, get tut() { return tut; }, jellyMoment, jellyClose, get toys() { return toys; }, get roomDone() { return roomDone; }, get layout() { return layout; }, applyTool, setEdit, setTool: t => tool = t, get dragon() { return dragon; }, dragonHit, vehicles, mount, dismount, get riding() { return riding; }, photoOpen, photoShoot, photoClose, sticker, questEv, setSuit, setFlight, aim, screenToWorld, celebrate, neonBurst, cam: (y, p) => { camYaw = y; camPitch = p; }, P, SV, orbActive, giveOrb, fires, animals, monsters, rings, setPet, powerMoment, applyLook, refreshPowerUI, input, openWardrobe, get state() { return { LVL, missions: Object.fromEntries(Object.entries(MISSIONS).map(([k, m]) => [k, m.done])), moment: !!moment }; } };
 })();
 </script>
-</body>
+<script>
+// Sade ekran: sadece butonlar kalsın (varsayılan açık). 👁️ ile yazılar geri gelir.
+(function(){ const k='robi_clean'; const set=v=>{ document.body.classList.toggle('clean',v); try{localStorage.setItem(k,v?'1':'0')}catch(e){} };
+ let v; try{ v=localStorage.getItem(k)!=='0' }catch(e){ v=true } set(v);
+ const b=document.getElementById('cleanBtn'); if(b) b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); v=!v; set(v); });
+})();
+</script></body>
 </html>

@@ -83,6 +83,7 @@ select{font-family:inherit;font-weight:800;font-size:15px;border:3px solid var(-
 #upd{position:fixed;top:10px;right:10px;z-index:15;display:none;align-items:center;gap:8px;background:#fff;border:3.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;padding:6px 8px 6px 12px;font-weight:800;font-size:14px;max-width:70vw;animation:bob 2s ease-in-out infinite}
 #upd a{background:#22b573;color:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 10px;text-decoration:none;box-shadow:0 3px 0 var(--ink);text-shadow:0 1px 0 var(--ink);white-space:nowrap}
 #upd small{display:block;font-weight:700;color:#5a4f70;font-size:11px}
+body.playing #upd,body.playing #robiAd{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ff7a2f"><script>if("serviceWorker" in navigator&&!window.Capacitor&&location.protocol==="https:"&&location.hostname!=="localhost")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </head>
@@ -571,5 +572,8 @@ $('tVoice').onclick = () => { renderVoice(); openS('sVoice'); };
 })();
 
 </script>
-</body>
+<script>
+// Oyun açıkken güncelleme bildirimi ve test reklamı ekranı kapatmasın
+(function(){ const f=document.getElementById('game'); const u=()=>document.body.classList.toggle('playing', f.style.display==='block'); new MutationObserver(u).observe(f,{attributes:true,attributeFilter:['style']}); u(); })();
+</script></body>
 </html>
