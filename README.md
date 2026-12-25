@@ -28,3 +28,9 @@ Yeni sürümler eskisinin üstüne kurulur, kayıtlı ilerleme silinmez.
 
 Uygulama her açılışta GitHub'daki `www/version.json` ile kendi sürümünü karşılaştırır. Yeni sürüm varsa menüde **"🆕 Yeni sürüm hazır — İndir"** butonu çıkar; dokununca yeni APK iner, eskisinin üstüne kurulur (ilerleme silinmez).
 Yeni sürüm yayınlarken `www/version.json` içindeki `v` sayısı bir artırılır.
+
+## DERİN (yetişkinler için, Robi'den bağımsız)
+
+`server/public/derin/` → Meta Quest tarayıcısında çalışan sualtı aksiyon oyunu (WebXR). Yayında adresi `/derin/`; çocuk menüsünden bağlantı verilmez.
+Modlar: Kara Akıntı görevi, zıpkın avı, sakin dalış. `su.js` su optiği, `dunya.js` deniz tabanı ve batık, `oyun.js` oynanış, `ses.js` üretilen sesler.
+Köpekbalığı, sinarit, kaya, kum ve ot varlıkları [Babylon.js Assets](https://github.com/BabylonJS/Assets) (CC BY 4.0, küçültülerek değiştirildi); levrek Khronos glTF Sample Assets (CC0).
